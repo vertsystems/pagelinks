@@ -87,7 +87,7 @@ Conteúdo de cliente vive no banco, nunca em arquivo.
 A pasta mora em `dunamiscompany/pagelinks/` desde 16/10/2026 (veio de `vertsystems/produtos/`),
 com repositório próprio (`vertsystems/pagelinks`), fora do git da dunamiscompany. Herda as skills
 e as regras do Contex OS da pasta de cima (`dunamiscompany/`), e o contexto da marca continua o da
-Vert Systems (`../../vertsystems/`). **Não usa a identidade da Dunamis** — nem no painel, nem nas páginas.
+Vert Systems (`../../Vert Systems/`). **Não usa a identidade da Dunamis** — nem no painel, nem nas páginas.
 
 ## Específico deste projeto
 
@@ -116,6 +116,31 @@ Vert Systems (`../../vertsystems/`). **Não usa a identidade da Dunamis** — ne
   conteúdo (alinhado com o título da página e a borda direita), em cinza escuro de vidro nos dois temas,
   com texto e botões no cinza claro do fundo. A logo é `public/logo-pagelinks.png`, mandada pelo Bruno:
   "Page" em branco e "Links" em cinza, feita para fundo escuro (não usar em fundo claro sem tratar)
+- **O painel no celular** (28/11/2026, pedido do Bruno: usar o painel inteiro pelo celular): abaixo de
+  860 px, Saúde, Redirecionamentos e Sair vão para o menu ≡ (`app/gestao/MenuTopo.tsx`) e só o "Novo"
+  fica no topo, para a logo não sumir. Até 1100 px a prévia do editor é uma folha por cima da tela
+  (`data-folha` em `Previa.tsx`: o botão "Prévia" abre na metade de baixo, com "Tela cheia" e "Fechar");
+  no computador continua na coluna ao lado. O Salvar do bloco gruda no pé da tela, e no toque a ordem
+  dos blocos muda também por Subir e Descer, não só arrastando. No celular, campo de texto com 16 px
+  (com menos, o iPhone dá zoom ao tocar) e todo alvo de toque com 44 px. Para conferir: 320, 360, 390,
+  430, 820 e 1280 px, no Chromium e no WebKit (o Safari), nos dois temas, sem nada vazar para o lado
+- **A página pública no celular** (28/11/2026): o fundo de imagem fica numa camada presa à tela
+  (`.tela[data-fundo="imagem"]` no pagina.module.css, com `--fundo-imagem` de `lib/tema.ts`), nunca
+  `background-attachment: fixed`, que o Safari do iPhone ignora. A barra do navegador pega a cor de
+  fundo da página (`themeColor` no `generateViewport`) e o `<html>` leva a mesma cor, para não aparecer
+  faixa branca ao puxar a tela. O carrossel só baixa as imagens perto da tela, menos o que está no alto
+  da página (`naFrente`)
+- **Rascunho e endereço** (28/11/2026): logado como admin, `dnms.fun/<slug>/` mostra também a página
+  fora do ar e a de cliente inativo (`verRascunho` em `app/[slug]/page.tsx`), para a prévia de cliente
+  novo funcionar antes de ir ao ar. Endereço com maiúscula redireciona para o minúsculo (`/LojasMari`
+  → `/lojasmari/`), mantendo o que vem depois do `?`
+- **O clique no `/ir/`** (28/11/2026): não conta o de quem está logado no painel nem o que vem da
+  prévia do editor (`?previa=` na origem), como já era com a visita. Bloco que a página não mostra
+  (escondido, fora do período, página fora do ar ou cliente inativo) volta para a página sem contar;
+  só quem está logado segue para o destino, para testar o rascunho. A contagem grava no `after()`.
+  Número de WhatsApp com 10 ou 11 dígitos ganha o 55 (`numeroDoWhatsApp` em `lib/redes.ts`), no `/ir/`
+  e na página. Os 18 cliques de teste da prévia de antes disso continuam no banco, esperando o ok do
+  Bruno para apagar
 - **Imagem entra em WebP ou PNG e sai sempre em WebP q90**, no tamanho que a página usa
   (`lib/imagens.ts`). Decisão do Bruno em 12/10/2026: PNG também, porque é mais prático
 - Nenhuma página vai ao ar sem o cliente ver antes
