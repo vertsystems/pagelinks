@@ -161,6 +161,13 @@ Vert Systems (`../../Vert Systems/`). **Não usa a identidade da Dunamis** — n
   inclinado pelo CSS (`.rodape em`), como o navegador fazia: em itálico, ele puxaria o arquivo em
   toda página. Não dá para ter duas Inter (com e sem itálico): o next/font dá o nome "Inter" às duas
   e o navegador junta tudo numa família só
+- **Cardápio online da Casa do Tita** (29/11/2026, pedido do Bruno): `dnms.fun/casadotita/menuonline/` é um
+  rewrite no `next.config.ts` para o site estático `casadotita-menuonline.vercel.app` (projeto próprio da
+  Vercel, no `vert-projects`). O endereço não muda na barra e o conteúdo do cliente não entra neste
+  repositório. Ele é gerado e publicado da pasta do cliente (`Clientes e Projetos/Casa do Tita/Impressos/
+  Cardápio/Cardapio 2027/Cardapio Online/_fonte/`: `montar.py` e `publicar.sh`). Mudou preço, é lá, e não
+  precisa de deploy daqui. O rewrite vem antes das rotas dinâmicas, então ganha de redirecionamento do
+  painel no mesmo endereço; o resto de `dnms.fun/casadotita/…` segue como antes
 - Nenhuma página vai ao ar sem o cliente ver antes
 - Página de links é peça de conversão: velocidade de carregamento e legibilidade no
   celular vêm antes de qualquer efeito visual
