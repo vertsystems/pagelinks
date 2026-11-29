@@ -30,7 +30,9 @@ const SITUACAO = {
   inativo: { nome: "Inativo", selo: estilos.seloInativo, ponto: estilos.pontoInativo },
 };
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+/** "2.067 cliques" (28/11/2026: saía "2067", e o resto do painel já usa o ponto de milhar) */
+const inteiro = new Intl.NumberFormat("pt-BR");
+const plural = (n: number, um: string, varios: string) => `${inteiro.format(n)} ${n === 1 ? um : varios}`;
 
 function guardarVista(vista: Vista) {
   document.cookie = `${COOKIE_VISTA}=${vista}; path=/; max-age=31536000; samesite=lax`;
@@ -76,13 +78,19 @@ export default function ListaClientes({ itens, busca, vistaInicial }: { itens: I
     <>
       <div className={estilos.barraLista}>
         <form className={estilos.buscaForm} role="search">
+          {/* type="search" (28/11/2026): no celular o teclado mostra "Buscar" e o campo ganha o X para
+              limpar; o placeholder curto cabe em 320 px */}
           <input
             className={estilos.busca}
-            type="text"
+            type="search"
             name="q"
             defaultValue={busca}
-            placeholder="Buscar por nome ou endereço…"
-            aria-label="Buscar cliente"
+            placeholder="Nome ou endereço…"
+            aria-label="Buscar cliente por nome ou endereço"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
           />
         </form>
         <div className={estilos.alternador} role="group" aria-label="Modo de ver a lista">
@@ -130,14 +138,21 @@ function Tabela({ itens }: { itens: ItemCliente[] }) {
         {itens.map((c) => (
           <tr key={c.id}>
             <td>
-              <Conferido clienteId={c.id} nome={c.nome} conferido={c.conferido} />
-              <Link className={estilos.nomeCliente} href={`/gestao/${c.slug}`}>
-                {c.nome}
-              </Link>
+              {/* bolinha e nome lado a lado: o nome longo quebra ao lado dela, e não por baixo */}
+              <div className={estilos.nomeLinha}>
+                <Conferido clienteId={c.id} nome={c.nome} conferido={c.conferido} />
+                {/* no celular o link se estica pela linha inteira (.linhaInteira); no computador, só o nome */}
+                <Link className={`${estilos.nomeCliente} ${estilos.linhaInteira}`} href={`/gestao/${c.slug}`}>
+                  {c.nome}
+                </Link>
+              </div>
             </td>
             <td>
+              {/* o <wbr> deixa o endereço longo quebrar depois do "dnms.fun/" (28/11/2026) */}
               <a className={estilos.endereco} href={`/${c.slug}`} target="_blank" rel="noreferrer">
-                dnms.fun/{c.slug} ↗
+                dnms.fun/
+                <wbr />
+                {c.slug} ↗
               </a>
             </td>
             <td>
@@ -150,7 +165,7 @@ function Tabela({ itens }: { itens: ItemCliente[] }) {
               {c.blocos}
             </td>
             <td className={estilos.num} style={{ textAlign: "right" }}>
-              {c.cliques}
+              {inteiro.format(c.cliques)}
             </td>
             <td>
               <div className={estilos.acoesLinha}>
@@ -196,7 +211,9 @@ function Grade({ itens }: { itens: ItemCliente[] }) {
               </Link>
             </div>
             <a className={`${estilos.endereco} ${estilos.porCima}`} href={`/${c.slug}`} target="_blank" rel="noreferrer">
-              dnms.fun/{c.slug} ↗
+              dnms.fun/
+              <wbr />
+              {c.slug} ↗
             </a>
             <div className={estilos.cartaoMeta}>
               <span className={`${estilos.selo} ${SITUACAO[c.situacao].selo}`}>{SITUACAO[c.situacao].nome}</span>

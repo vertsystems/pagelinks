@@ -8,7 +8,7 @@ export default function FormEntrar({ destino }: { destino: string }) {
   const [estado, acao, enviando] = useActionState<EstadoEntrar, FormData>(entrar, {});
 
   return (
-    <form action={acao} className={estilos.bloco}>
+    <form action={acao} className={`${estilos.bloco} ${estilos.formTela}`}>
       {estado?.erro && <p className={estilos.erro}>{estado.erro}</p>}
       <input type="hidden" name="destino" value={destino} />
       <div className={estilos.campos}>

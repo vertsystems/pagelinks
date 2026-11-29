@@ -46,7 +46,7 @@ export default function CorOpcional({
       <label htmlFor={`${nome}-${rotulo}`}>{rotulo}</label>
       <div className={estilos.cor}>
         <input id={`${nome}-${rotulo}`} type="color" value={cor ?? (COR.test(padrao) ? padrao : "#000000")} onChange={(e) => escolher(e.target.value)} aria-label={`${rotulo}, seletor visual`} />
-        <input type="text" value={digitada} placeholder={rotuloPadrao} onChange={(e) => escolher(e.target.value.trim())} aria-label={`${rotulo} em hexadecimal`} spellCheck={false} />
+        <input type="text" value={digitada} placeholder={rotuloPadrao} onChange={(e) => escolher(e.target.value.trim())} aria-label={`${rotulo} em hexadecimal`} spellCheck={false} autoCapitalize="characters" autoCorrect="off" />
       </div>
       {cor && (
         <button

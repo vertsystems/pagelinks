@@ -70,7 +70,14 @@ details.cartao > summary { cursor: pointer; }
 .grafico { width: 100%; height: auto; display: block; }
 .barraDia { fill: var(--g-marca); }
 .barraVazia { fill: var(--g-card-2); }
-.eixo { font-size: 11px; fill: var(--g-suave); font-family: inherit; }
+/* datas embaixo do gráfico, em HTML para a letra não encolher com ele (28/11/2026) */
+.eixoDias { position: relative; height: 16px; font-size: 12px; line-height: 16px; color: var(--g-suave); font-variant-numeric: tabular-nums; }
+.eixoDias span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.eixoDias span[data-fim] { transform: none; }
+/* em 320 px a penúltima data encostava na última (que fica alinhada à direita) */
+@media (max-width: 380px) {
+  .eixoDias span[data-penultima] { display: none; }
+}
 
 @media (max-width: 760px) {
   .duasColunas { grid-template-columns: 1fr; }
@@ -78,4 +85,13 @@ details.cartao > summary { cursor: pointer; }
   .barras li { grid-template-columns: minmax(0, 1fr) auto; }
   .barraTrilho { grid-column: 1 / -1; grid-row: 2; }
   .tabela td .tecnico { display: none; }
+  /* celular (28/11/2026): a tabela das tabelas mostrava pouco mais da metade, cortada em "Índices",
+     sem sinal de que rolava. Ficam tabela, linhas e tamanho; a última limpeza está em Manutenção */
+  .tabelaBanco th:nth-child(n+4), .tabelaBanco td:nth-child(n+4) { display: none; }
+  /* no plano, os valores são frases: um embaixo do nome, alinhados à esquerda, em vez de
+     espremidos à direita em 4 ou 5 linhas */
+  .listaTexto { grid-template-columns: 1fr; gap: 2px; }
+  .listaTexto dd { text-align: left; margin-bottom: 8px; }
+  /* os nomes que abrem o cliente ganham 24 px de altura para o dedo, sem mudar o espaço */
+  .barraNome a, .quebradas a, .ranking a { display: inline-block; padding-block: 4px; margin-block: -4px; }
 }

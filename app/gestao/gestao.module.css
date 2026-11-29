@@ -21,9 +21,11 @@
 .topo .btnFantasma:hover { color: var(--g-topo-texto); border-color: var(--g-topo-texto); background: var(--g-topo-hover); }
 .topo .btn:focus-visible { outline: 2px solid var(--g-topo-texto); outline-offset: 2px; }
 /* a logo do PageLinks (public/logo-pagelinks.png, "Page" em branco e "Links" em cinza: feita para fundo escuro) */
-.marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--g-topo-texto); }
-.marca img { display: block; height: 24px; width: auto; }
-.marca span { color: var(--g-topo-suave); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+/* a logo não encolhe (28/11/2026): o img { max-width: 100% } do globals.css deixava o topo espremer
+   a logo até sumir no celular, e o "· gestão" quebrava em duas linhas por cima do botão do tema */
+.marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--g-topo-texto); flex: none; }
+.marca img { display: block; height: 24px; width: auto; max-width: none; }
+.marca span { color: var(--g-topo-suave); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 
 .env { max-width: 1400px; margin: 0 auto; padding: 28px 24px 64px; }
 
@@ -130,7 +132,8 @@
 .cartaoNome { display: flex; align-items: center; min-width: 0; font-size: 15px; }
 .cartaoNome .conferido { margin: -5px 4px -5px -6px; }
 .cartaoNome .nomeCliente { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cartao .endereco { justify-self: start; }
+/* o endereço longo quebra em vez de ser cortado pela borda do cartão (28/11/2026) */
+.cartao .endereco { justify-self: start; overflow-wrap: anywhere; }
 .cartaoMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 12.5px; color: var(--g-suave); }
 .cartao .quando { font-size: 12.5px; }
 
@@ -158,7 +161,8 @@
 /* editor */
 .editor { display: grid; grid-template-columns: minmax(0,1fr) 420px; gap: 28px; align-items: start; }
 .coluna { min-width: 0; }
-.previa { position: sticky; top: 84px; }
+/* min-width: 0: o celular desenhado (372 px) não pode alargar a coluna (28/11/2026) */
+.previa { position: sticky; top: 84px; min-width: 0; }
 /* a versão nova da prévia carrega aqui, escondida atrás da que está à vista (Previa.tsx) */
 .previaProxima { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
 /* foto ou aparência programada à vista na prévia */
@@ -277,7 +281,7 @@
 .barraTexto > button[aria-pressed="true"] { background: var(--g-acento); color: var(--g-acento-texto); }
 .barraTexto button:focus-visible, .corLivre:focus-visible { outline: 2px solid var(--g-foco); outline-offset: 1px; }
 .barraSeparador { width: 1px; height: 20px; background: var(--g-linha-forte); margin: 0 4px; }
-.amostraCor { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgb(0 0 0 / .2); cursor: pointer; transition: transform .1s ease; }
+.amostraCor { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--g-amostra-borda); cursor: pointer; transition: transform .1s ease; }
 .amostraCor:hover { transform: scale(1.15); }
 .corLivre { width: 28px; height: 26px; padding: 1px; border: 1px solid var(--g-campo-borda); border-radius: 6px; background: var(--g-card); cursor: pointer; }
 .limparFormato { margin-left: auto; padding: 4px 6px; border: 0; background: none; color: var(--g-suave); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
@@ -437,7 +441,10 @@
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
-.card { background: var(--g-fundo); border: 1px solid var(--g-linha); border-radius: 12px; overflow: hidden; }
+/* overflow: clip recorta o canto igual ao hidden, mas não vira área de rolagem: o Salvar do bloco
+   consegue grudar no pé da tela no celular, e um campo focado não rola o cartão para o lado
+   (28/11/2026). O hidden fica antes para o navegador que não conhece o clip */
+.card { background: var(--g-fundo); border: 1px solid var(--g-linha); border-radius: 12px; overflow: hidden; overflow: clip; }
 .cardInativo { opacity: .5; }
 /* bloco em edição: borda em degradê verde-claro (truque das duas camadas de fundo:
    a de dentro pinta o cartão, a de fora aparece só na faixa da borda) e um halo suave.
@@ -472,7 +479,12 @@
   font-family: var(--g-mono); font-size: 10.5px; padding: 3px 7px; border-radius: 5px; white-space: nowrap;
   border: 1px solid var(--g-linha-forte); color: var(--g-suave);
 }
-.cardTitulo { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* o botão do título: o visual que estava inline no EditorCards (font: inherit vencia o tamanho daqui
+   e qualquer ajuste de celular), agora no CSS, com o mesmo resultado no computador (28/11/2026) */
+.cardTitulo {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
 .cardTitulo em { color: var(--g-suave); font-style: normal; }
 .cardAcoes { display: flex; gap: 4px; align-items: center; }
 .iconeBtn {
@@ -494,9 +506,10 @@
 .erro { background: var(--g-perigo-fundo); border: 1px solid var(--g-perigo-borda); color: var(--g-perigo-texto); padding: 11px 14px; border-radius: 9px; font-size: 14px; margin-bottom: 14px; }
 
 @media (max-width: 1100px) {
-  .editor { grid-template-columns: 1fr; }
-  .previa { position: static; }
-  .aparelho[data-tela="celular"] .aparelhoTela { height: 560px; }
+  /* minmax(0, 1fr): com 1fr a trilha não encolhia abaixo do celular de 372 px da prévia, e o editor
+     vazava para o lado no celular (28/11/2026). A prévia vira uma folha por cima da tela, que abre
+     no botão "Prévia": ver o bloco "Celular: editor e controles", no fim */
+  .editor { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .topo { width: calc(100% - 32px); padding: 8px 8px 8px 14px; gap: 12px; }
@@ -505,26 +518,347 @@
   .marca span { display: none; }
   .topoAcoes .btn:not(.btnIcone) { padding: 9px 12px; }
   .env { padding: 20px 16px 48px; }
-  .doisCampos, .estiloTexto, .unidadeEditorCorpo { grid-template-columns: 1fr; }
-  .iconeLinha { grid-template-columns: 34px 1fr auto; }
+  /* minmax(0, 1fr) e não 1fr: o .card corta o que passa, e nada no bloco aberto pode pedir mais
+     largura que a coluna (28/11/2026) */
+  .doisCampos, .estiloTexto, .unidadeEditorCorpo { grid-template-columns: minmax(0, 1fr); }
+  /* ícone e rede na primeira linha, o link na segunda e ↑ ↓ ✕ na terceira, à direita: com os três
+     botões na linha da rede, o select ficava sem espaço (28/11/2026) */
+  .iconeLinha { grid-template-columns: 34px minmax(0, 1fr); }
   .iconeLinha input[type="text"] { grid-column: 1 / -1; order: 5; }
   .esconderNoCelular { display: none; }
   .barraLista .alternador button { padding: 0 12px; }
   .barraLista .alternador button span { display: none; }
   .grade { grid-template-columns: 1fr; }
   .compactos { grid-template-columns: 1fr; }
-  .tabela thead { display: none; }
-  /* no celular, cada cliente em três linhas: nome; endereço; situação e quando mudou.
-     O Editar fica à direita das três; blocos e cliques ficam para a grade e o editor */
-  .tabela tbody tr { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; padding: 12px 0; }
-  .tabela td { padding: 0 4px; }
-  .tabela td:nth-child(1), .tabela td:nth-child(2) { grid-column: 1 / 3; }
-  .tabela td:nth-child(3) { grid-column: 1; }
-  .tabela td:nth-child(4) { grid-column: 2; }
-  .tabela td:nth-child(5), .tabela td:nth-child(6) { display: none; }
-  .tabela td:nth-child(7) { grid-column: 3; grid-row: 1 / 4; }
+  /* a lista em três linhas por cliente foi para o bloco do fim, valendo até 760 px (28/11/2026) */
 }
 /* celular de 360 px: os botões do topo mais juntos, para caberem sem rolar de lado */
 @media (max-width: 380px) {
   .topoAcoes { gap: 4px; }
+}
+
+/* ===== Celular: topo, lista e telas do painel (28/11/2026) ===== */
+
+/* Menu do topo abaixo de 860 px: com os cinco botões, a logo era espremida até sumir no celular e o
+   "· gestão" quebrava por cima do tema no tablet. Saúde, Redirecionamentos e Sair vão para o menu
+   (MenuTopo.tsx), com o nome escrito; no topo ficam o tema, o Novo e o menu, todos com 44 px.
+   O fundo do menu é quase sólido: o desfoque do topo não alcança o que fica embaixo do menu */
+.menuTopo { display: none; }
+.menuItens {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 280px;
+  display: grid; gap: 2px; padding: 6px; border-radius: 14px;
+  background: var(--g-topo-menu); color: var(--g-topo-texto);
+  border: 1px solid var(--g-topo-borda); box-shadow: var(--g-topo-sombra);
+}
+.menuItens[hidden] { display: none; }
+.menuItens a, .menuItens button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px;
+  border: 0; border-radius: 9px; background: none; color: inherit; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; text-align: left; text-decoration: none;
+}
+.menuItens a:hover, .menuItens button:hover { background: var(--g-topo-hover); }
+.menuItens a:focus-visible, .menuItens button:focus-visible { outline: 2px solid var(--g-topo-texto); outline-offset: -2px; }
+.menuItens svg { flex: none; color: var(--g-topo-suave); }
+.menuItens form { margin: 2px 0 0; padding-top: 2px; border-top: 1px solid var(--g-topo-borda); }
+@media (max-width: 860px) {
+  .topoAcoes .soTopoLargo { display: none; }
+  .menuTopo { display: block; }
+  .topo .btnIcone { width: 44px; height: 44px; }
+  .topoAcoes .btn { min-height: 44px; }
+  .marca { min-height: 44px; }
+}
+
+/* lista: bolinha e nome lado a lado na célula; o nome longo quebra ao lado da bolinha, e não por
+   baixo dela (em 320 px o "Lar" ia para a linha de baixo, encostado na margem) */
+.nomeLinha { display: flex; align-items: flex-start; }
+
+/* "← Todos os clientes" (novo, redirecionamentos e saúde) */
+.voltar { color: var(--g-suave); text-decoration: none; font-size: 13px; }
+
+/* a busca é type="search" (teclado com "Buscar" e o X para limpar), no mesmo visual do campo de antes */
+.busca { -webkit-appearance: none; appearance: none; }
+
+/* tablet e celular deitado (até 960 px): sem blocos e cliques a tabela cabe e o Editar não sai da tela.
+   Os dois números continuam na grade e no editor. Na tabela, o endereço só quebra depois do
+   "dnms.fun/" (o <wbr> do ListaClientes): quebrar em qualquer letra deixava a tabela espremer a
+   coluna e partir até endereço curto ("casadotit/a") */
+@media (max-width: 960px) {
+  .tabela th:nth-child(5), .tabela th:nth-child(6), .tabela td:nth-child(5), .tabela td:nth-child(6) { display: none; }
+}
+
+/* Celular, em pé e deitado (até 760 px: o iPhone SE deitado tem 667): a tabela não cabe nem sem os
+   números, então cada cliente vai em três linhas: nome; endereço; situação e quando mudou. O Editar
+   fica à direita das três */
+@media (max-width: 760px) {
+  .tabela thead { display: none; }
+  .tabela tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 12px 0; }
+  .tabela td { padding: 0 4px; }
+  .tabela td:nth-child(1), .tabela td:nth-child(2) { grid-column: 1 / 3; }
+  .tabela td:nth-child(3) { grid-column: 1; }
+  .tabela td:nth-child(4) { grid-column: 2; }
+  .tabela td:nth-child(7) { grid-column: 3; grid-row: 1 / 4; }
+  /* a linha inteira abre o editor, como nos cartões (o link do nome se estica por cima dela);
+     a bolinha, o endereço e o Editar ficam por cima e continuam com o próprio toque */
+  .tabela tbody tr { position: relative; }
+  .linhaInteira::after { content: ""; position: absolute; inset: 0; }
+  .linhaInteira:focus-visible { outline: none; }
+  .tabela tbody tr:has(.linhaInteira:focus-visible) { outline: 2px solid var(--g-foco); outline-offset: -2px; border-radius: 6px; }
+  .tabela .conferido, .tabela .endereco, .tabela .acoesLinha { position: relative; z-index: 1; }
+  /* o endereço longo quebra onde precisar (aqui a coluna não encolhe por isso), e ganha o vão
+     entre as linhas como área de toque, sem mudar o espaço */
+  .tabela .endereco { display: inline-block; padding-block: 6px; margin-block: -6px; overflow-wrap: anywhere; }
+}
+
+/* bolinha de conferido: 44 px para o dedo, sem mudar o desenho (ela grava com um toque, então errar
+   o alvo não pode cair no nome ao lado: a área para na margem até o nome) */
+@media (max-width: 640px), (pointer: coarse) {
+  .conferido { position: relative; }
+  .conferido::before { content: ""; position: absolute; inset: -8px -6px -8px -10px; }
+  .cartaoNome .conferido::before { right: -4px; }
+  /* 16 px no celular, também deitado (844 px): abaixo disso o iPhone dá zoom ao tocar no campo.
+     Nos formulários de novo cliente e entrar, com seletor só deles: a regra base dos campos é a
+     do editor, que não muda aqui */
+  .busca, .formTela .campo input { font-size: 16px; }
+  /* alvos de 44 px no celular, também deitado: o Editar da lista, o botão de enviar e os campos
+     de novo cliente e entrar, e o "← Todos os clientes" (este sem mudar o espaço que ocupa) */
+  .acoesLinha .btnMini { min-height: 44px; padding: 0 14px; }
+  .formTela .btn, .formTela .campo input { min-height: 44px; }
+  /* position: por cima do título logo abaixo, que cobria os 8 px de baixo da área (28/11/2026) */
+  .voltar { display: inline-block; padding: 14px 0; margin: -14px 0; position: relative; }
+  /* a busca e o Lista | Grade | Compacto na mesma altura de 44 px */
+  .buscaForm { display: flex; }
+  .busca { min-height: 44px; }
+  .barraLista .alternador button { min-width: 44px; min-height: 44px; justify-content: center; }
+}
+
+@media (max-width: 640px) {
+  /* o menu aberto na largura do topo, alinhado com as duas bordas dele */
+  .menuItens { left: 0; width: auto; }
+  /* novo cliente e entrar: o cartão do formulário com o mesmo respiro da página */
+  .bloco.formTela { padding: 16px; }
+}
+@media (max-width: 380px) {
+  /* em 320 px o "Nome ou endereço…" não cabe inteiro: termina em reticências, e não cortado no meio */
+  .busca { padding-inline: 12px; text-overflow: ellipsis; }
+}
+
+/* ===== Celular: editor e controles (28/11/2026) ===== */
+
+/* Prévia numa folha por cima da tela, até 1100 px (pedido do Bruno: editar a página inteira pelo
+   celular). Na coluna única, a prévia ia para o fim da página, milhares de px abaixo do bloco que se
+   edita, e as barras mexiam nela sem ninguém ver. O botão "Prévia" abre a folha na metade de baixo
+   (o bloco em cima, a prévia embaixo, já rolada até ele), com "Tela cheia" e "Fechar". Só o
+   data-folha muda: a árvore dos iframes é a mesma (Previa.tsx), nada recarrega nem pisca. Fechada,
+   a folha some com visibility, nunca com display: o iframe precisa de layout para o editor rolar a
+   prévia até o bloco aberto e para os retoques ao vivo valerem. No computador nada muda */
+.verPrevia, .folhaBotoes, .avisoTelaFolha { display: none; }
+@media (max-width: 1100px) {
+  .editor { --altura-folha: 46dvh; }
+  .previa {
+    position: fixed; inset: auto 0 0; z-index: 40; height: var(--altura-folha);
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--g-card); border-top: 1px solid var(--g-linha-forte); border-radius: 16px 16px 0 0;
+    box-shadow: var(--g-sombra-folha); overscroll-behavior: contain;
+    transform: translateY(100%); visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  .previa[data-folha="meia"], .previa[data-folha="cheia"] { transform: none; visibility: visible; transition: transform .25s ease; }
+  .previa[data-folha="cheia"] { height: 100dvh; z-index: 50; border-radius: 0; border-top: 0; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  /* com a folha na metade, o fim do editor sobe acima dela, e o Salvar que gruda no pé da tela
+     (mais abaixo) gruda em cima dela, pelo --folha */
+  .editor:has(> .previa[data-folha="meia"]) { --folha: var(--altura-folha); padding-bottom: var(--altura-folha); }
+  /* arrastando um bloco, a folha sai da frente: a rolagem automática usa a borda de baixo da tela */
+  .editor:has(.listaArrastando) > .previa[data-folha="meia"] { transform: translateY(100%); }
+
+  /* a barra em duas linhas: Abrir, Tela cheia e Fechar em cima; Celular | Tablet | Computador
+     embaixo, na largura toda */
+  .previa .previaBarra { margin: 0; flex-wrap: wrap; gap: 8px; }
+  .previa .previaBarra > a { order: 1; margin-right: auto; }
+  .folhaBotoes { order: 2; display: flex; gap: 8px; }
+  .previa .alternador { order: 3; flex: 1 1 100%; display: flex; }
+  .previa .alternador button { flex: 1; min-height: 40px; }
+  .previa .previaAviso { margin: 0; }
+  /* a tela editada, onde se troca a tela: o aviso do topo do editor fica longe daqui */
+  .avisoTelaFolha {
+    display: block; margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.4;
+    background: var(--g-pendente-fundo); border: 1px solid var(--g-pendente-borda); color: var(--g-texto);
+  }
+  .avisoTelaFolha button {
+    background: none; border: 0; padding: 8px 0; margin: -8px 0; font: inherit; color: var(--g-destaque);
+    text-decoration: underline; cursor: pointer;
+  }
+
+  /* o palco ocupa o resto da folha. Celular: a página na largura do telefone (até 430 px) e na altura
+     toda, sem a moldura. Tablet e computador: na largura que deixa o aparelho inteiro caber na altura
+     (as contas saem da moldura: 30 px de borda no tablet; barra do navegador, bordas e base no
+     computador), e a escala da página acompanha (Previa.tsx) */
+  .palco { flex: 1; min-height: 0; container-type: size; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+  .palco .aparelho[data-tela="celular"] { width: min(100%, 430px); max-width: none; height: 100%; }
+  .palco .aparelho[data-tela="celular"]::before, .palco .aparelho[data-tela="celular"]::after,
+  .palco .aparelho[data-tela="celular"] .aparelhoTela::after { display: none; }
+  .palco .aparelho[data-tela="celular"] .aparelhoCorpo { height: 100%; padding: 0; border-radius: 12px; background: none; box-shadow: none; }
+  .palco .aparelho[data-tela="celular"] .aparelhoTela { height: 100%; border-radius: 12px; border: 1px solid var(--g-linha-forte); }
+  .palco .aparelho[data-tela="tablet"] { width: min(100%, 460px, 30px + (100cqh - 30px) * .82); }
+  .palco .aparelho[data-tela="computador"] { width: min(100%, 520px, (100cqh - 54px) / .55); }
+  .palco .aparelhoCorpo { box-shadow: inset 0 0 0 1.5px var(--g-aparelho-aro); }
+  .palco .aparelhoBase { box-shadow: none; }
+
+  /* o botão que abre a folha, no canto de baixo */
+  .verPrevia {
+    display: inline-flex; position: fixed; z-index: 35; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    height: 48px; padding: 0 18px; border-radius: 999px; box-shadow: var(--g-sombra-flutuante);
+  }
+  .verPrevia svg { flex: none; }
+  .previa:not([data-folha="fechada"]) + .verPrevia { display: none; }
+  /* editando o tablet ou o computador, o botão diz qual, com o contorno amarelo dos avisos */
+  .verPrevia:not([data-tela="celular"]) { background: var(--g-card); color: var(--g-texto); box-shadow: inset 0 0 0 2px var(--g-pendente), var(--g-sombra-flutuante); }
+}
+@media (max-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .previa, .previa[data-folha="meia"], .previa[data-folha="cheia"] { transition: none; }
+}
+/* digitando, o teclado ocupa a metade de baixo: a folha e o botão saem da frente, e o Salvar volta
+   para o pé da tela. O texto dos campos chega na prévia depois do Salvar (o do título e do texto, na
+   hora). Só no toque: com mouse, numa janela estreita, a folha fica onde está */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .editor:has(.coluna :is(input[type="text"], input[type="url"], input[type="email"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"]):focus) { --folha: 0px; }
+  .editor:has(.coluna :is(input[type="text"], input[type="url"], input[type="email"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"]):focus) > .previa[data-folha="meia"] { transform: translateY(100%); }
+  .editor:has(.coluna :is(input[type="text"], input[type="url"], input[type="email"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"]):focus) > .verPrevia { display: none; }
+}
+
+/* Mudar a ordem sem arrastar: Subir e Descer no bloco aberto (WCAG 2.5.7). No celular, no tablet e
+   no toque; no computador, a alça e as setas do teclado continuam como estão */
+.moverBloco { display: none; }
+@media (max-width: 1100px), (pointer: coarse) {
+  .moverBloco { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 12.5px; color: var(--g-suave); }
+  .moverBloco > span { margin-right: auto; }
+  .moverBotoes { display: flex; gap: 8px; }
+  .moverBloco .btn:disabled { opacity: .45; cursor: default; filter: none; }
+}
+
+/* Excluir com o nome longo do cliente: quebra a linha. Numa linha só, o botão passava da tela no
+   celular e alargava a página. Nome comum cabe numa linha, como antes */
+.btnQuebra { white-space: normal; text-align: left; max-width: 100%; }
+
+/* Salvar ao alcance do dedo: fechar o bloco e o "desfazer" das barras só aparecem no celular e no toque */
+.fecharBloco, .excluirForaDaBarra, .desfazerAjuste { display: none; }
+
+/* Campos e botões para o dedo, no painel inteiro (celular e tela de toque); com mouse, como estava.
+   16 px nos campos: abaixo disso o iPhone dá zoom ao tocar e não volta sozinho */
+@media (max-width: 640px), (pointer: coarse) {
+  .campo input[type="text"], .campo input[type="url"], .campo input[type="email"], .campo input[type="password"],
+  .campo input[type="tel"], .campo input[type="datetime-local"], .campo textarea, .campo select,
+  .campo .carrosselItem input[type="url"], .campo .carrosselOpcoes select, .editorTexto { font-size: 16px; }
+  .campo input[type="text"], .campo input[type="url"], .campo input[type="email"], .campo input[type="password"],
+  .campo input[type="tel"], .campo input[type="datetime-local"], .campo select { min-height: 44px; }
+  /* o select com a seta desenhada aqui (na cor do texto, nos dois temas): o nativo do Safari
+     ignora a altura e ficava baixinho */
+  .env .campo select {
+    -webkit-appearance: none; appearance: none; padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+    background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  /* 44 px: botões, setas e ✕, alternadores, barras (o trilho continua fino, só a área de toque
+     cresce), formatos e cores do texto, caixinhas e o "voltar ao padrão" */
+  .env .btn { min-height: 44px; }
+  .campo .iconeBtn, .cardTopo .iconeBtn { width: 44px; height: 44px; font-size: 15px; }
+  .tamanho > .alternador button { min-height: 44px; }
+  .tamanho input[type="range"] { height: 44px; }
+  .tamanhoPadrao, .limparFormato, .desfazerAjuste { min-height: 44px; display: inline-flex; align-items: center; }
+  .formatos button, .barraTexto > button[data-formato] { width: 44px; height: 44px; }
+  .barraTexto { gap: 6px; }
+  .amostraCor { width: 36px; height: 36px; }
+  .corLivre, .cor input[type="color"] { width: 44px; height: 44px; flex: none; }
+  .chave { min-height: 44px; }
+  .chave input { width: 22px; height: 22px; }
+  .adicionar button { min-height: 44px; }
+  /* a linha inteira do bloco abre o bloco (o título se estica por cima dela); a alça, os botões e a
+     etiqueta de tipo ficam por cima ou embaixo dele, como no .esticado da lista */
+  .cardTopo { position: relative; }
+  .cardTitulo::after { content: ""; position: absolute; inset: 0; }
+  .alca, .cardAcoes { position: relative; z-index: 1; }
+  .alca { width: 44px; }
+  /* o campo de arquivo escondido (o rótulo "Enviar imagem" abre ele): não abre teclado, mas fica nos
+     16 px dos outros para a conferência de zoom não acusar */
+  .arquivoOculto { font-size: 16px; }
+}
+
+@media (max-width: 640px) {
+  .coluna .bloco { padding: 16px; }
+  .cardCorpo { padding: 14px 12px; }
+  /* Blocos da página: alça na altura da linha; tipo, largura e botões em cima; o título embaixo, na
+     largura toda, em até duas linhas (numa linha só, os 17 títulos do Antônio saíam cortados) */
+  .cardTopo {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "alca tipo largura acoes" "alca titulo titulo titulo";
+    align-items: center; gap: 4px 6px; padding: 6px 8px 10px 4px;
+  }
+  /* alça de 40 px na altura da linha toda (70 a 90 px): com 44, "CARROSSEL" e "WHATSAPP" saíam cortados em 360 */
+  .alca { grid-area: alca; width: 40px; height: auto; align-self: stretch; margin: 0; }
+  .cardTipo { grid-area: tipo; justify-self: start; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .cardLargura { grid-area: largura; justify-self: start; }
+  .cardTitulo {
+    grid-area: titulo; padding: 0 2px; white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  /* só a do cabeçalho: o .cardAcoes também é o ↑ ↓ ✕ da linha de ícone, que tem grade própria */
+  .cardTopo > .cardAcoes { grid-area: acoes; gap: 4px; }
+  .cardTipo { letter-spacing: .06em; }
+
+  /* o .card corta o que passa: nada no bloco aberto pode pedir mais largura que a coluna (o
+     datetime-local pedia 236 px, a linha da imagem 245, os alternadores quase 300) */
+  .campo input, .campo select, .campo textarea { min-width: 0; }
+  .imagemCampo { flex-wrap: wrap; }
+  .listaIcones { gap: 14px; }
+  .iconeLinha .cardAcoes { grid-column: 1 / -1; order: 6; justify-content: flex-end; }
+  .carrosselOpcoes label { flex-wrap: wrap; }
+  .campo .carrosselOpcoes select { width: 100%; }
+  /* carrossel: uma imagem por linha, a miniatura à esquerda e o link e os botões à direita */
+  .carrosselGrade { grid-template-columns: minmax(0, 1fr); }
+  .carrosselItem { display: grid; grid-template-columns: 76px minmax(0, 1fr); }
+  .carrosselFoto { grid-row: span 2; border-right: 1px solid var(--g-linha); }
+  .campo .carrosselItem input[type="url"] { border-top: 0; }
+  .carrosselAdicionar { min-height: 80px; }
+  /* alternadores dos controles (largura, animação, formato, cor dos ícones): botões soltos que
+     quebram a linha, em vez de uma fita que passava da coluna */
+  .tamanho > .alternador { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .tamanho > .alternador button { flex: 1 1 auto; border: 1px solid var(--g-linha-forte); border-radius: 8px; }
+  .tamanho > .alternador button + button { border-left: 1px solid var(--g-linha-forte); }
+  /* barras: o rótulo em cima, a barra e o número numa linha, "voltar ao padrão" e "desfazer" embaixo.
+     Antes o número caía sozinho na linha de baixo quando o rótulo era longo */
+  .tamanho { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .tamanho > span:first-child, .tamanho > .alternador, .tamanho > .cor, .tamanho .notaTela { grid-column: 1 / -1; }
+  .tamanho .notaTela, .tamanhoPadrao { justify-self: start; }
+  .tamanho .desfazerAjuste { justify-self: end; }
+  .tamanho input[type="range"] { min-width: 0; max-width: none; }
+  /* o placeholder das cores explica o padrão: em letra normal, e não em caixa alta e monoespaçada
+     (o valor digitado continua em caixa alta e monoespaçado) */
+  .cor input[type="text"]:placeholder-shown { text-transform: none; font-family: inherit; }
+  /* N I S R do título e do texto: os quatro botões, sem a caixa esticar até a borda */
+  .formatos { align-self: flex-start; }
+
+  /* Salvar ao alcance do dedo: a barra gruda no pé da tela enquanto o formulário dela está à vista
+     (com um link aberto, o Salvar bloco ficava 1.000 px abaixo), e em cima da folha da prévia
+     quando ela está aberta. Fechar fica na barra do bloco; Excluir bloco sai dela, logo abaixo. O
+     botão "Prévia" sobe para não cobrir a barra */
+  .editor .salvarBarra {
+    position: sticky; bottom: var(--folha, 0px); z-index: 5; flex-wrap: wrap; gap: 8px;
+    margin: 16px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--g-card); border-top: 1px solid var(--g-linha);
+  }
+  .editor .cardCorpo .salvarBarra { margin-inline: -12px; padding-inline: 12px; }
+  .fecharBloco { display: inline-flex; }
+  .cardCorpo .salvarBarra .excluirNaBarra { display: none; }
+  .excluirForaDaBarra { display: block; margin-top: 12px; }
+  .verPrevia { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .desfazerAjuste { display: inline-flex; }
+}
+/* celular estreito (320 a 340 px): os três botões do bloco um pouco menores, para a etiqueta do
+   tipo não sumir */
+@media (max-width: 340px) {
+  .cardTopo .iconeBtn { width: 40px; height: 40px; }
+  .cardTopo .alca { width: 36px; }
 }

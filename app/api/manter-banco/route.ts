@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { limparProgramacoesVencidas } from "@/lib/programacoes-banco";
+import { bearerConfere } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +15,7 @@ export const dynamic = "force-dynamic";
  * delas (lib/programacoes-banco.ts): a página que não grava outra programação não as limparia.
  */
 export async function GET(request: Request) {
-  const segredo = process.env.CRON_SECRET;
-  if (!segredo || request.headers.get("authorization") !== `Bearer ${segredo}`) {
+  if (!bearerConfere(request, process.env.CRON_SECRET)) {
     return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   }
 

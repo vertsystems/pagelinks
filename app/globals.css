@@ -7,6 +7,10 @@ html, body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* 28/11/2026: com o iPhone deitado, o Safari aumentava a letra por conta própria, e os textos
+   saíam do tamanho escolhido no painel. 100%, e não none: o zoom de quem precisa continua */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
 a { color: inherit; }
 
 img { max-width: 100%; }

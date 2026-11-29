@@ -84,6 +84,10 @@ export default function CampoVideo({
         placeholder="https://youtu.be/… ou o código <iframe> do serviço"
         autoComplete="off"
         spellCheck={false}
+        // no celular: o teclado de endereço, sem maiúscula nem corretor (28/11/2026)
+        inputMode="url"
+        autoCapitalize="none"
+        autoCorrect="off"
       />
       <span className={vazio || !aviso.erro ? estilos.dica : estilos.erroCampo} aria-live="polite">
         {vazio
@@ -109,7 +113,10 @@ export default function CampoVideo({
                 placeholder="https://youtu.be/… ou o código <iframe> do serviço"
                 autoComplete="off"
                 spellCheck={false}
-                style={{ flex: 1 }}
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                style={{ flex: 1, minWidth: 0 }}
               />
               <button
                 type="button"

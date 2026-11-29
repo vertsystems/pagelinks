@@ -88,12 +88,19 @@ const normalizar = (texto: string) =>
  * wa.me não abre sem o código do país); e-mail e telefone viram mailto: e tel:;
  * link sem protocolo ganha https://.
  */
+/**
+ * O número para o wa.me: só os dígitos, com o 55 na frente quando veio só com DDD (10 ou 11 dígitos).
+ * 28/11/2026: valia só no ícone de redes; o bloco WhatsApp mandava "(15) 99999-9999" para
+ * wa.me/15999999999, que o WhatsApp não abre.
+ */
+export function numeroDoWhatsApp(valor: string) {
+  const numero = valor.replace(/\D/g, "");
+  return numero.length === 10 || numero.length === 11 ? `55${numero}` : numero;
+}
+
 export function destinoDoIcone(rede: string, valor: string) {
   const v = valor.trim();
-  if (rede === "whatsapp" && !/^https?:/i.test(v)) {
-    const numero = v.replace(/\D/g, "");
-    return `https://wa.me/${numero.length === 10 || numero.length === 11 ? `55${numero}` : numero}`;
-  }
+  if (rede === "whatsapp" && !/^https?:/i.test(v)) return `https://wa.me/${numeroDoWhatsApp(v)}`;
   if (rede === "email" && !/^mailto:/i.test(v)) return `mailto:${v}`;
   if (rede === "telefone" && !/^tel:/i.test(v)) return `tel:${v.replace(/[^\d+]/g, "")}`;
   return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;

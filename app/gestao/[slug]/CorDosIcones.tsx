@@ -75,6 +75,9 @@ export default function CorDosIcones({ cardId, cor: inicial, corTexto }: { cardI
               onChange={(e) => mudarPersonalizada(e.target.value)}
               aria-label="Código da cor dos ícones"
               maxLength={7}
+              spellCheck={false}
+              autoCapitalize="characters"
+              autoCorrect="off"
               style={{ width: 100 }}
             />
           </span>

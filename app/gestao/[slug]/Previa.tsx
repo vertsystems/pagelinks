@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TELAS } from "@/lib/ajustes";
 import { esquecerRetoques, refazerRetoques } from "./BarraAjuste";
-import { useTela, useVer } from "./Tela";
+import { AvisoTela, nomeDaTela, useTela, useVer } from "./Tela";
 import estilos from "../gestao.module.css";
 
 // tablet e computador simulados: a página é desenhada nesse tamanho e reduzida para caber.
@@ -32,13 +32,57 @@ const SIMULADA = { tablet: { largura: 820, altura: 1000 }, computador: { largura
  *
  * Com uma foto ou aparência programada à vista (o "Ver na prévia" dela, Programacoes.tsx), o
  * endereço leva o ?ver= e um aviso em cima diz o que está sendo mostrado.
+ *
+ * Até 1100 px a prévia é uma folha por cima da tela (28/11/2026, pedido do Bruno: editar a página
+ * inteira pelo celular). Na coluna única ela ia para o fim da página, longe do bloco que se edita.
+ * O botão "Prévia" abre a folha na metade de baixo, com "Tela cheia" e "Fechar"; o "Ver na prévia"
+ * de uma programação também abre. Só o data-folha muda (o CSS faz o resto): a árvore dos iframes
+ * é a mesma, nada recarrega. No computador o estado existe, mas o CSS não usa.
  */
+type Folha = "fechada" | "meia" | "cheia";
+
 export default function Previa({ slug, versao }: { slug: string; versao: string }) {
   const area = useRef<HTMLDivElement>(null);
   const { tela, setTela } = useTela();
   const { ver, setVer } = useVer();
   const [escala, setEscala] = useState(0.5);
   const simulada = tela === "celular" ? null : SIMULADA[tela];
+
+  const [folha, setFolha] = useState<Folha>("fechada");
+  const botaoVer = useRef<HTMLButtonElement>(null);
+  const botaoFechar = useRef<HTMLButtonElement>(null);
+  // para onde o foco vai depois de abrir (o Fechar) ou fechar (o botão Prévia) pelos botões
+  const focoDepois = useRef<"fechar" | "ver" | null>(null);
+
+  // o "Ver na prévia" de uma programação abre a folha, para mostrar o que pediu
+  const [verVisto, setVerVisto] = useState(ver?.chave);
+  if (verVisto !== ver?.chave) {
+    setVerVisto(ver?.chave);
+    if (ver && folha === "fechada") setFolha("meia");
+  }
+
+  useEffect(() => {
+    const alvo = focoDepois.current === "fechar" ? botaoFechar.current : focoDepois.current === "ver" ? botaoVer.current : null;
+    focoDepois.current = null;
+    alvo?.focus({ preventScroll: true });
+  }, [folha]);
+
+  // Esc fecha a folha (só onde ela existe: até 1100 px)
+  useEffect(() => {
+    if (folha === "fechada") return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !matchMedia("(max-width: 1100px)").matches) return;
+      focoDepois.current = "ver";
+      setFolha("fechada");
+    };
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [folha]);
+
+  function mudarFolha(nova: Folha) {
+    focoDepois.current = nova === "fechada" ? "ver" : folha === "fechada" ? "fechar" : null;
+    setFolha(nova);
+  }
 
   // o endereço de cada versão é fixo (a versão vai no endereço), e serve de key do iframe:
   // quando a de trás vira a da frente, o React mantém o mesmo nó, sem carregar de novo
@@ -89,7 +133,8 @@ export default function Previa({ slug, versao }: { slug: string; versao: string 
     : undefined;
 
   return (
-    <div className={estilos.previa}>
+    <>
+    <div id="previa" className={estilos.previa} data-folha={folha} role="region" aria-label="Prévia da página">
       <div className={estilos.previaBarra}>
         <div className={estilos.alternador} role="group" aria-label="Tela que está sendo vista e editada">
           {TELAS.map((t) => (
@@ -106,7 +151,21 @@ export default function Previa({ slug, versao }: { slug: string; versao: string 
         >
           Abrir ↗
         </a>
+        {/* só na folha (até 1100 px); div e não span: o .previaBarra span é a letra do endereço */}
+        <div className={estilos.folhaBotoes}>
+          <button
+            type="button"
+            className={`${estilos.btn} ${estilos.btnFantasma} ${estilos.btnMini}`}
+            onClick={() => mudarFolha(folha === "cheia" ? "meia" : "cheia")}
+          >
+            {folha === "cheia" ? "Metade da tela" : "Tela cheia"}
+          </button>
+          <button ref={botaoFechar} type="button" className={estilos.btn} onClick={() => mudarFolha("fechada")}>
+            Fechar ✕
+          </button>
+        </div>
       </div>
+      <AvisoTela compacto />
       {ver && (
         <p className={estilos.previaAviso} role="status">
           <strong>{ver.rotulo}.</strong> Na página, só aparece no período.{" "}
@@ -116,7 +175,9 @@ export default function Previa({ slug, versao }: { slug: string; versao: string 
         </p>
       )}
       {/* a mesma árvore nas três telas (o vazio no lugar da barra do navegador e da base guarda
-          o lugar): os iframes não são recriados ao trocar de tela */}
+          o lugar): os iframes não são recriados ao trocar de tela. O palco só tem papel na folha:
+          é a área que sobra para o aparelho */}
+      <div className={estilos.palco}>
       <div className={estilos.aparelho} data-tela={tela}>
         <div className={estilos.aparelhoCorpo}>
           {tela === "computador" && (
@@ -147,6 +208,25 @@ export default function Previa({ slug, versao }: { slug: string; versao: string 
         </div>
         {tela === "computador" && <div className={estilos.aparelhoBase} aria-hidden="true" />}
       </div>
+      </div>
     </div>
+    {/* abre a folha (até 1100 px; no computador fica escondido). Fora do celular, diz a tela
+        que está sendo editada */}
+    <button
+      ref={botaoVer}
+      type="button"
+      className={`${estilos.btn} ${estilos.verPrevia}`}
+      data-tela={tela}
+      aria-controls="previa"
+      aria-expanded={folha !== "fechada"}
+      onClick={() => mudarFolha("meia")}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+        <path d="M10.5 18.5h3" />
+      </svg>
+      Prévia{tela !== "celular" && ` · ${nomeDaTela(tela)}`}
+    </button>
+    </>
   );
 }

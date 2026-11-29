@@ -95,6 +95,9 @@
   .botao:focus-visible { outline: 3px solid var(--color-off); outline-offset: 3px; }
   .botao svg { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .25)); }
   @media (width < 30rem) { .botao { width: 100%; min-height: 60px; font-size: 18px; } }
+  /* abaixo de 380 px (iPhone SE, Android pequeno), com o recuo de 34 px o "Quero minha PageLinks"
+     quebrava em duas linhas em 320 px; com 16 px cabe numa linha (28/11/2026) */
+  @media (width < 23.75rem) { .botao { padding-inline: 16px; gap: 10px; } }
   /* o do card de preço: o card estreita o botão, e o texto precisa caber numa linha até em 360 px */
   .botao--card { width: 100%; padding-inline: 16px; gap: 10px; }
   @media (width < 30rem) { .botao--card { font-size: 17px; } }
@@ -162,6 +165,9 @@
   .vitrines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: center; min-height: 640px; }
   .vitrines > li { display: grid; grid-template-rows: auto auto 1fr; justify-items: center; gap: 16px; text-align: center; }
   .vitrines .iphone { width: min(250px, 100%); box-shadow: 0 24px 40px -18px rgb(16 16 16 / .45); }
+  /* "Ver a página": 44 px de altura para o dedo (tinha 24); a margem negativa devolve o espaço, e o
+     texto fica onde estava (28/11/2026) */
+  .vitrines > li > a { padding-block: 10px; margin-block: -10px; }
   .vitrines > li[data-pos="centro"] .iphone { width: min(288px, 115%); animation: pulsar-vitrine 2.5s ease-in-out infinite; }
   /* o reflexo atravessa a tela a cada 2,5 s, por baixo da barra de status */
   .vitrines > li[data-pos="centro"] .tela::before {
@@ -221,8 +227,9 @@
     box-shadow: 0 34px 70px -28px rgb(16 16 16 / .28), 0 2px 8px rgb(16 16 16 / .05);
   }
   .bio-card .olho { color: var(--color-apoio-escuro); margin-bottom: 14px; }
-  /* redes do Bruno: só o ícone, pequeno, embaixo da foto à esquerda. O link tem 32 px para o dedo
-     acertar; o recuo de -6 px alinha o desenho do primeiro ícone com a borda da foto */
+  /* redes do Bruno: só o ícone, pequeno, embaixo da foto à esquerda. O link tem 32 px com o mouse
+     (44 na tela de toque, mais abaixo); o recuo de -6 px alinha o desenho do primeiro ícone com a
+     borda da foto */
   .bio-midia { display: contents; }
   .bio-redes { order: 2; display: flex; gap: 6px; width: min(440px, 100%); justify-self: center; margin: 18px 0 0 -12px; }
   .bio-redes a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: var(--color-preto); transition: color .2s ease; }
@@ -250,6 +257,14 @@
     .bio-redes { width: auto; justify-self: start; margin: 16px 0 0 -6px; }
     .bio-card { --lado: 44px; grid-area: 1 / 2 / 2 / 4; margin: 0; width: auto; max-width: none; padding: 40px var(--lado); }
   }
+  /* na tela de toque (celular e tablet), cada rede ganha 44 px para o dedo; o ícone fica do mesmo
+     tamanho, e o recuo e a margem de cima compensam os 6 px a mais de cada lado, para o desenho
+     continuar alinhado com a borda da foto (28/11/2026). No computador, com o mouse, ficam os 32 px */
+  @media (pointer: coarse) {
+    .bio-redes { gap: 0; margin: 12px 0 0 -25px; }
+    .bio-redes a { width: 44px; height: 44px; }
+  }
+  @media (pointer: coarse) and (width >= 53.75rem) { .bio-redes { margin: 10px 0 0 -12px; } }
 
   /* seletor de idioma (PT · EN · ES): no topo, à direita, a partir do tablet; no rodapé, sempre */
   .idiomas { display: flex; gap: 2px; font-size: 12px; font-weight: 600; letter-spacing: .08em; }
@@ -259,6 +274,12 @@
   .idiomas a:focus-visible { outline: 2px solid var(--color-off); outline-offset: 2px; }
   .idiomas--topo { position: absolute; top: 50%; right: clamp(20px, 4vw, 48px); transform: translateY(-50%); }
   @media (width < 40rem) { .idiomas--topo { display: none; } }
+  /* na tela de toque, PT · EN · ES com 44 × 44 px (tinham 34 × 29, colados um no outro): no celular o
+     do rodapé é o único jeito de trocar a língua (28/11/2026) */
+  @media (pointer: coarse) {
+    .idiomas { gap: 0; }
+    .idiomas a { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+  }
 
   /* perguntas: abre e fecha sem JavaScript */
   .perguntas details { border-top: 1px solid var(--color-linha-escura); }

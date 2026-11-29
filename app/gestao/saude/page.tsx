@@ -171,15 +171,15 @@ export default async function Saude() {
       <div className={gestao.cabecalho}>
         <div>
           <p style={{ marginBottom: 6 }}>
-            <Link href="/gestao" style={{ color: "var(--g-suave)", textDecoration: "none", fontSize: 13 }}>
+            <Link className={gestao.voltar} href="/gestao">
               ← Todos os clientes
             </Link>
           </p>
           <h1>Saúde do sistema</h1>
           <p>
             Medido em {dataHora.format(medidoEm)} (horário de Brasília) · {contagem.ok} em ordem
-            {contagem.atencao ? ` · ${contagem.atencao} pedem atenção` : ""}
-            {contagem.critico ? ` · ${contagem.critico} críticos` : ""}
+            {contagem.atencao ? ` · ${contagem.atencao} ${contagem.atencao === 1 ? "pede" : "pedem"} atenção` : ""}
+            {contagem.critico ? ` · ${contagem.critico} ${contagem.critico === 1 ? "crítico" : "críticos"}` : ""}
           </p>
         </div>
         <BotaoMedir />
@@ -374,7 +374,7 @@ export default async function Saude() {
             <div className={estilos.cartao}>
               <p className={estilos.rotulo}>Tabelas do PageLinks</p>
               <div className={estilos.rolagem}>
-                <table className={estilos.tabela}>
+                <table className={`${estilos.tabela} ${estilos.tabelaBanco}`}>
                   <thead>
                     <tr>
                       <th>Tabela</th>
@@ -542,27 +542,36 @@ export default async function Saude() {
                 <figcaption className={estilos.rotulo}>Cliques por dia, últimos 30 dias</figcaption>
                 <svg
                   className={estilos.grafico}
-                  viewBox="0 0 600 150"
+                  viewBox="0 0 600 124"
                   role="img"
                   aria-label={`Cliques por dia nos últimos 30 dias: ${uso.cliques.ultimos30} no total${picoDia && picoDia.cliques ? `, o dia com mais foi ${diaMes.format(new Date(picoDia.dia))}, com ${picoDia.cliques}` : ""}.`}
                 >
                   {uso.cliques.dias.map((d, i) => {
                     const altura = (d.cliques / maxDia) * 110;
                     return (
-                      <g key={d.dia}>
-                        <rect x={i * 20 + 2} y={120 - altura} width={16} height={Math.max(altura, d.cliques ? 2 : 1)} rx={3} className={d.cliques ? estilos.barraDia : estilos.barraVazia}>
-                          <title>{`${diaMes.format(new Date(d.dia))}: ${d.cliques} ${d.cliques === 1 ? "clique" : "cliques"}`}</title>
-                        </rect>
-                        {i % 5 === 4 && (
-                          // o último encosta na borda direita: alinhado pelo fim, senão sai cortado
-                          <text x={i === 29 ? 598 : i * 20 + 10} y={140} textAnchor={i === 29 ? "end" : "middle"} className={estilos.eixo}>
-                            {diaMes.format(new Date(d.dia))}
-                          </text>
-                        )}
-                      </g>
+                      <rect key={d.dia} x={i * 20 + 2} y={120 - altura} width={16} height={Math.max(altura, d.cliques ? 2 : 1)} rx={3} className={d.cliques ? estilos.barraDia : estilos.barraVazia}>
+                        <title>{`${diaMes.format(new Date(d.dia))}: ${d.cliques} ${d.cliques === 1 ? "clique" : "cliques"}`}</title>
+                      </rect>
                     );
                   })}
                 </svg>
+                {/* As datas ficam fora do SVG (28/11/2026): dentro dele a letra encolhia junto com o
+                    gráfico e chegava a 5 px no celular. Cada uma embaixo da sua barra (a posição é a
+                    mesma do viewBox, em %); a última encosta na borda direita, senão sai cortada */}
+                <div className={estilos.eixoDias} aria-hidden="true">
+                  {uso.cliques.dias.map((d, i) =>
+                    i % 5 === 4 ? (
+                      <span
+                        key={d.dia}
+                        style={i === 29 ? { right: 0 } : { left: `${((i * 20 + 10) / 600) * 100}%` }}
+                        data-fim={i === 29 || undefined}
+                        data-penultima={i === 24 || undefined}
+                      >
+                        {diaMes.format(new Date(d.dia))}
+                      </span>
+                    ) : null,
+                  )}
+                </div>
               </figure>
               <div className={estilos.cartao}>
                 <p className={estilos.rotulo}>Páginas mais clicadas, 30 dias</p>
@@ -589,7 +598,7 @@ export default async function Saude() {
           Plano e infraestrutura <small>os limites que valem hoje</small>
         </h2>
         <div className={estilos.cartao}>
-          <dl className={estilos.lista}>
+          <dl className={`${estilos.lista} ${estilos.listaTexto}`}>
             <dt>Banco</dt>
             <dd>500 MB</dd>
             <dt>Arquivos</dt>

@@ -27,7 +27,8 @@ export default function FormCadastro({
           </div>
           <div className={estilos.campo}>
             <label htmlFor="slug">Endereço</label>
-            <input id="slug" type="text" name="slug" defaultValue={cliente.slug} required />
+            {/* sem maiúscula nem corretor no celular (28/11/2026) */}
+            <input id="slug" type="text" name="slug" defaultValue={cliente.slug} required autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             <span className={estilos.dica}>dnms.fun/{cliente.slug}</span>
           </div>
         </div>

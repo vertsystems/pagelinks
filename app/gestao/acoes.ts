@@ -39,6 +39,8 @@ export async function criarCliente(_anterior: EstadoForm, dados: FormData): Prom
   if (!nome) return { erro: "O nome é obrigatório." };
 
   const slug = gerarSlug(String(dados.get("slug") ?? "") || nome);
+  // 28/11/2026: "@loja" ou "---" viravam endereço vazio, e o cliente nascia sem como abrir o editor
+  if (!slug) return { erro: "Use letras ou números no endereço da página." };
   if (SLUGS_RESERVADOS.includes(slug)) return { erro: `O endereço /${slug} é reservado pelo sistema.` };
   const existe = await prisma.cliente.findUnique({ where: { slug } });
   if (existe) return { erro: `O endereço /${slug} já está em uso por "${existe.nome}".` };
@@ -727,10 +729,22 @@ export async function removerImagemCarrossel(imagemId: string): Promise<EstadoIm
   return {};
 }
 
+/**
+ * Link de imagem do carrossel ou de unidade: vazio = sem link; o resto passa pelo lerLink, que põe o
+ * https:// que faltar. 28/11/2026: gravados como vinham, "maps.app.goo.gl/x" virava caminho do
+ * próprio dnms.fun no /ir e dava "Página não encontrada".
+ */
+function linkOpcional(valor: string | null): { url: string | null } | { erro: string } {
+  const bruto = String(valor ?? "").trim();
+  return bruto ? lerLink(bruto) : { url: null };
+}
+
 /** Para onde a imagem leva. Vazio = a imagem só aparece, sem link. */
 export async function salvarLinkCarrossel(imagemId: string, link: string): Promise<EstadoImagem> {
   await exigirAdmin();
-  const url = String(link ?? "").trim().slice(0, 2000) || null;
+  const lido = linkOpcional(link);
+  if ("erro" in lido) return { erro: lido.erro };
+  const url = lido.url;
   try {
     const imagem = await prisma.imagemCarrossel.update({
       where: { id: String(imagemId) },
@@ -811,8 +825,13 @@ export async function salvarUnidade(unidadeId: string, campo: string, valor: str
   await exigirAdmin();
   if (!Object.hasOwn(CAMPOS_DA_UNIDADE, campo)) return { erro: "Esse campo não existe." };
   const limite = CAMPOS_DA_UNIDADE[campo as keyof typeof CAMPOS_DA_UNIDADE];
-  const texto = String(valor ?? "").replace(/\r\n?/g, "\n").trim().slice(0, limite);
+  let texto: string | null = String(valor ?? "").replace(/\r\n?/g, "\n").trim().slice(0, limite);
   if (campo === "nome" && !texto) return { erro: "A unidade precisa de um nome." };
+  if (campo === "url") {
+    const lido = linkOpcional(texto);
+    if ("erro" in lido) return { erro: lido.erro };
+    texto = lido.url;
+  }
   try {
     const unidade = await prisma.unidade.update({
       where: { id: String(unidadeId) },

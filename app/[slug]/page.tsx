@@ -1,10 +1,10 @@
 import { Fragment, cache } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { variaveisDoTema } from "@/lib/tema";
+import { temImagemDeFundo, variaveisDoTema } from "@/lib/tema";
 import { variaveisDeAjuste, variaveisDeLinha } from "@/lib/ajustes";
-import { REDE_POR_ID, destinoDoIcone } from "@/lib/redes";
+import { REDE_POR_ID, destinoDoIcone, numeroDoWhatsApp } from "@/lib/redes";
 import { TEMPO_PADRAO } from "@/lib/carrossel";
 import { lerItens, lerMarcador } from "@/lib/lista";
 import { corValida, estiloDoTexto, fonteDoTexto, lerFormato, urlDaFonteDoTexto } from "@/lib/fontes";
@@ -35,14 +35,19 @@ const SCRIPT_DE_METRICAS = "https://dspace.verts.me/dm.js";
  * Busca a página publicada de um cliente ativo, com os cards visíveis agora.
  * No cache() do React: o generateMetadata e a página pedem a mesma coisa na mesma
  * visita, e assim o banco é consultado uma vez só, não duas.
+ *
+ * rascunho (só para quem está logado no painel, verRascunho): também a página fora do ar e a de
+ * cliente inativo. 28/11/2026: a prévia do editor usa esta rota, e um cliente novo (que nasce
+ * fora do ar) aparecia como "Página não encontrada" enquanto se montava a página. Os blocos
+ * seguem as regras de sempre: a prévia mostra o que a página vai mostrar.
  */
-const buscarPagina = cache(async (slug: string) => {
+const buscarPagina = cache(async (slug: string, rascunho: boolean) => {
   const agora = new Date();
   const cliente = await prisma.cliente.findFirst({
-    where: { slug, ativo: true },
+    where: rascunho ? { slug } : { slug, ativo: true },
     include: {
       paginas: {
-        where: { publicada: true },
+        where: rascunho ? {} : { publicada: true },
         take: 1,
         include: {
           cards: {
@@ -97,9 +102,12 @@ async function comProgramacaoVista<T extends NonNullable<Awaited<ReturnType<type
   return comAparencia(pagina, await prisma.aparenciaProgramada.findFirst({ where: { id: pedida.id, paginaId: pagina.id } }));
 }
 
+/** Quem pode ver a página fora do ar (buscarPagina): o admin logado. Sem o cookie, não vai ao banco. */
+const verRascunho = async () => (await usuarioLogado())?.papel === "admin";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const pagina = await buscarPagina(slug);
+  const pagina = await buscarPagina(slug, await verRascunho());
   if (!pagina) return { title: "Página não encontrada" };
 
   const titulo = pagina.seoTitulo || pagina.titulo;
@@ -122,6 +130,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
+ * A barra do navegador no celular na cor de fundo da página (28/11/2026), em vez do branco.
+ * O buscarPagina está no cache(): não vai ao banco de novo.
+ */
+export async function generateViewport({ params }: Props): Promise<Viewport> {
+  const { slug } = await params;
+  const cor = corValida((await buscarPagina(slug, await verRascunho()))?.corFundo);
+  return cor ? { themeColor: cor } : {};
+}
+
+/**
  * O texto de um bloco de título ou de texto: os trechos formatados, ou o texto puro.
  * Elementos do React (o texto é escapado), as mesmas marcas do editor: a cor por fora,
  * para o sublinhado e o riscado saírem na cor do trecho.
@@ -140,10 +158,38 @@ function textoDoBloco(rico: string | null, titulo: string | null) {
   });
 }
 
+/**
+ * O estilo de um bloco de título ou de texto (lib/fontes.ts), com a fonte própria servida pelo
+ * próprio dnms.fun quando ela é uma das 14 da página (./fontes.ts) e tem o que o bloco pede
+ * (itálico). 28/11/2026: antes ela vinha sempre do Google por um <link> no começo do <body>, que
+ * segurava a primeira pintura da página inteira (0,3 a 0,9 s a mais no 4G ruim). A prévia ao vivo do
+ * painel continua pondo a do Google por cima, enquanto não salva (EstiloDoTexto.tsx).
+ */
+function fonteDoBlocoDaqui(card: { fonte: string | null; tipo: string; formato: string | null; rico: string | null }) {
+  const fonte = fonteDoTexto(card.fonte);
+  if (!fonte) return null;
+  const italico = lerFormato(card.formato, card.tipo).includes("italico") || !!lerTrechos(card.rico)?.some((t) => t.italico);
+  const familia = familiaDaFonte(fonte.nome, italico);
+  return familia ? `${familia}, ${fonte.reserva}` : null;
+}
+
+function estiloDoBloco(card: { fonte: string | null; corTexto: string | null; tipo: string; formato: string | null; rico: string | null }) {
+  const estilo = estiloDoTexto(card.fonte, card.corTexto, lerFormato(card.formato, card.tipo));
+  const daqui = fonteDoBlocoDaqui(card);
+  return daqui ? { ...estilo, fontFamily: daqui } : estilo;
+}
+
+/**
+ * O endereço da unidade com o CEP inteiro numa linha (28/11/2026): no cartão estreito ele quebrava
+ * no hífen, "18150-" numa linha e "000" na outra (pagina.module.css, .cep).
+ */
+function comCepInteiro(endereco: string) {
+  return endereco.split(/(\d{5}-\d{3})/).map((trecho, i) => (i % 2 ? <span key={i} className={estilos.cep}>{trecho}</span> : trecho));
+}
+
 function linkDoWhatsApp(telefone: string, mensagem?: string | null) {
-  const numero = telefone.replace(/\D/g, "");
   const texto = mensagem ? `?text=${encodeURIComponent(mensagem)}` : "";
-  return `https://wa.me/${numero}${texto}`;
+  return `https://wa.me/${numeroDoWhatsApp(telefone)}${texto}`;
 }
 
 /**
@@ -160,8 +206,17 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
   // Fora da conta: a prévia do painel (recarrega a cada ajuste, cada um contaria como visita)
   // e quem está logado no painel olhando a página. Sem o cookie do painel, isto não vai ao banco.
   const [busca, usuario] = await Promise.all([searchParams, usuarioLogado()]);
+  // 28/11/2026: o endereço é sempre minúsculo (gerarSlug), e dnms.fun/LojasMari dava 404. Vai para
+  // o minúsculo, com a mesma busca: o endereço certo continua um só
+  if (slug !== slug.toLowerCase()) {
+    const consulta = new URLSearchParams();
+    for (const [chave, valor] of Object.entries(busca ?? {})) {
+      for (const v of [valor ?? []].flat()) consulta.append(chave, v);
+    }
+    redirect(`/${encodeURIComponent(slug.toLowerCase())}/${consulta.size ? `?${consulta}` : ""}`);
+  }
   const medirVisita = busca?.previa === undefined && !usuario;
-  const noAr = await buscarPagina(slug);
+  const noAr = await buscarPagina(slug, usuario?.papel === "admin");
   if (!noAr) {
     // Sem página no ar: pode ser um endereço antigo com redirecionamento (lib/redirecionamentos.ts).
     const destino = await destinoDoRedirecionamento([slug], busca, !usuario);
@@ -188,6 +243,10 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
     const i = posicaoDaArte.get(cardId) ?? 0;
     return i === 0 ? { fetchPriority: "high" as const } : i >= 3 ? { loading: "lazy" as const } : {};
   };
+  // O carrossel só baixa as imagens quando chega perto da tela (Carrossel.tsx). Entre os dois
+  // primeiros blocos da página ele já está à vista: baixa de cara, sem esperar o JavaScript
+  const naFrente = new Set(pagina.cards.slice(0, 2).filter((c) => c.tipo === "carrossel").map((c) => c.id));
+  const fundoDoNavegador = corValida(pagina.corFundo);
 
   // Capa dos vídeos (lib/video.ts), todas buscadas juntas aqui: a do YouTube conferida (a grande,
   // ou a hq quando o vídeo não tem a grande), guardada por uma semana; a do Vimeo pela API dele,
@@ -228,10 +287,10 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
     switch (card.tipo) {
       // fonte, cor e formato próprios (lib/fontes.ts); sem nada gravado, o estilo de sempre
       case "titulo":
-        return <p key={card.id} className={estilos.tituloSecao} style={estiloDoTexto(card.fonte, card.corTexto, lerFormato(card.formato, card.tipo))}>{textoDoBloco(card.rico, card.titulo)}</p>;
+        return <p key={card.id} className={estilos.tituloSecao} style={estiloDoBloco(card)}>{textoDoBloco(card.rico, card.titulo)}</p>;
 
       case "texto":
-        return <p key={card.id} className={estilos.texto} style={estiloDoTexto(card.fonte, card.corTexto, lerFormato(card.formato, card.tipo))}>{textoDoBloco(card.rico, card.titulo)}</p>;
+        return <p key={card.id} className={estilos.texto} style={estiloDoBloco(card)}>{textoDoBloco(card.rico, card.titulo)}</p>;
 
       case "lista": {
         // sem item, nada aparece (bloco recém-criado fica fora da página até ter o primeiro)
@@ -374,7 +433,7 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
                     ))}
                   <div className={estilos.unidadeTexto}>
                     <p className={estilos.unidadeNome}>{u.nome}</p>
-                    {u.endereco && <p className={estilos.unidadeEndereco}>{u.endereco}</p>}
+                    {u.endereco && <p className={estilos.unidadeEndereco}>{comCepInteiro(u.endereco)}</p>}
                     {link && (
                       <a href={link} data-dm-link={u.url ?? undefined} {...abaDaUnidade} className={estilos.unidadeSeta} aria-label={`${u.nome}: abrir`}>
                         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -397,6 +456,7 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
             key={card.id}
             titulo={card.titulo || "Imagens"}
             tempo={card.carrosselTempo ?? TEMPO_PADRAO}
+            naFrente={naFrente.has(card.id)}
             itens={card.imagens.map((i) => ({
               id: i.id,
               imagemUrl: i.imagemUrl,
@@ -436,11 +496,12 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
     .map((card) => ({ card, conteudo: conteudoDoBloco(card) }))
     .filter((b) => b.conteudo !== null);
   const linhasDosBlocos = variaveisDeLinha(blocos.map((b) => b.card));
-  // as fontes próprias dos blocos de título e de texto, uma <link> por fonte (só as usadas)
+  // as fontes próprias dos blocos de título e de texto que não são servidas daqui (fonteDoBlocoDaqui),
+  // uma <link> por fonte (só as usadas)
   const fontesDosBlocos = [
     ...new Map(
       blocos
-        .filter((b) => b.card.tipo === "titulo" || b.card.tipo === "texto")
+        .filter((b) => (b.card.tipo === "titulo" || b.card.tipo === "texto") && !fonteDoBlocoDaqui(b.card))
         .map((b) => fonteDoTexto(b.card.fonte))
         .filter((f) => f !== null)
         .map((f) => [f.nome, f]),
@@ -450,11 +511,17 @@ export default async function PaginaPublica({ params, searchParams }: Props) {
   return (
     <>
       {medirVisita && <script defer src={SCRIPT_DE_METRICAS} />}
+      {/* 28/11/2026: a cor de fundo também no <html>. Só no <main>, o resto era branco: a faixa que
+          aparece ao puxar a página no iPhone e as laterais com o celular deitado, numa página escura */}
+      {fundoDoNavegador && <style>{`html{background-color:${fundoDoNavegador}}`}</style>}
+      {/* a conexão com os arquivos das fontes do Google abre junto com a do CSS delas */}
+      {fontesDosBlocos.length > 0 && <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />}
       {fontesDosBlocos.map((f) => (
         <link key={f.nome} rel="stylesheet" href={urlDaFonteDoTexto(f)} />
       ))}
       <main
         className={estilos.tela}
+        data-fundo={temImagemDeFundo(pagina) ? "imagem" : undefined}
         style={{
           ...variaveisDoTema(pagina),
           ...variaveisDeAjuste(pagina, "pagina"),

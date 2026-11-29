@@ -87,7 +87,7 @@ export default async function PaginaRedirecionamentos() {
       <div className={gestao.cabecalho}>
         <div>
           <p style={{ marginBottom: 6 }}>
-            <Link href="/gestao" style={{ color: "var(--g-suave)", textDecoration: "none", fontSize: 13 }}>
+            <Link className={gestao.voltar} href="/gestao">
               ← Todos os clientes
             </Link>
           </p>

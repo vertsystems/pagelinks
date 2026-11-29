@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { conferirSenha } from "@/lib/senha";
+import { conferirSenha, fingirConferencia } from "@/lib/senha";
 import { abrirSessao, fecharSessao } from "@/lib/acesso";
 
 export type EstadoEntrar = { erro?: string; email?: string };
@@ -14,15 +14,11 @@ export async function entrar(_anterior: EstadoEntrar, dados: FormData): Promise<
 
   const usuario = await prisma.usuario.findUnique({ where: { email } });
 
-  // Mesma mensagem para e-mail inexistente e senha errada: o formulário não
+  // Mesma mensagem e o mesmo tempo para e-mail inexistente e senha errada: o formulário não
   // confirma quem tem conta. Só admin entra enquanto o acesso do cliente não for liberado.
-  if (
-    !usuario ||
-    !usuario.ativo ||
-    usuario.papel !== "admin" ||
-    !usuario.senhaHash ||
-    !(await conferirSenha(senha, usuario.senhaHash))
-  ) {
+  const pode = usuario && usuario.ativo && usuario.papel === "admin" && usuario.senhaHash;
+  const confere = pode ? await conferirSenha(senha, usuario.senhaHash!) : await fingirConferencia(senha);
+  if (!usuario || !pode || !confere) {
     return { erro: "E-mail ou senha incorretos.", email };
   }
 

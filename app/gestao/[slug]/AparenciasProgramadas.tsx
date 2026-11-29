@@ -357,7 +357,7 @@ function Cor({ id, rotulo, valor, aoMudar }: { id: string; rotulo: string; valor
       <label htmlFor={id}>{rotulo}</label>
       <div className={estilos.cor}>
         <input type="color" value={valida ? valor : "#000000"} onChange={(e) => aoMudar(e.target.value.toUpperCase())} aria-label={`${rotulo}, seletor visual`} />
-        <input id={id} type="text" value={valor} onChange={(e) => aoMudar(e.target.value)} spellCheck={false} />
+        <input id={id} type="text" value={valor} onChange={(e) => aoMudar(e.target.value)} spellCheck={false} autoCapitalize="characters" autoCorrect="off" />
       </div>
     </div>
   );

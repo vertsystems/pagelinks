@@ -52,6 +52,22 @@
   .setaCampos { display: none; }
   .item { grid-template-columns: auto minmax(0, 1fr); }
   .acoes { grid-column: 2; }
+  /* celular (28/11/2026) */
+  /* o cartão do formulário com o mesmo respiro da página, e a explicação do título embaixo dele,
+     em vez de quebrar em três pedaços ao lado (o "form" passa por cima do .bloco e do .bloco h2 small) */
+  form.formulario { padding: 16px; }
+  form.formulario h2 small { display: block; margin: 4px 0 0; }
+}
+/* No celular, também deitado (28/11/2026). Seletores desta tela: a regra base dos campos e dos
+   botões é a do editor */
+@media (max-width: 640px), (pointer: coarse) {
+  /* 16 px: abaixo disso o iPhone dá zoom ao tocar no campo. O domínio na frente acompanha o texto */
+  .prefixo > span, .prefixo input.entrada[type="text"], .formulario .campos input[type="text"] { font-size: 16px; }
+  /* campos e botões com 44 px; Editar e Excluir mais longe um do outro, porque o Excluir apaga */
+  .prefixo, .formulario .campos input[type="text"]:not(.entrada), .formulario button { min-height: 44px; }
+  .prefixo input.entrada { align-self: stretch; }
+  .acoes { gap: 12px; }
+  .acoes button { min-height: 44px; padding: 0 14px; }
 }
 
 /* atalho na situação (abrir o cadastro do cliente que ocupa o endereço antigo) */

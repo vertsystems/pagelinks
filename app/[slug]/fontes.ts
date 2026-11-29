@@ -28,11 +28,19 @@ import {
  * página disputaria banda com o banner do topo, que é o que conta como carregamento (LCP); o
  * @font-face sozinho não baixa nada, só a fonte que a página usa vai para o navegador.
  * Lato e Poppins não são variáveis: vão os pesos que a página usa (400, 600 do botão, 700).
+ *
+ * Os blocos de título e de texto também usam estas 14 (28/11/2026): antes a fonte própria de um
+ * bloco vinha do Google por um <link> no começo do <body>, que segurava a primeira pintura da
+ * página inteira. Bloco em itálico precisa do itálico de verdade, e só a Poppins vem com ele (um
+ * bloco da página usa Poppins em itálico): o itálico das outras pesaria uns 3 KB a mais no CSS
+ * de todas as páginas, e o bloco em itálico numa delas continua buscando a fonte no Google. A
+ * Inter fica sem de propósito: é a fonte das 42 páginas, o itálico do texto delas hoje é o imitado
+ * pelo navegador, e com o de verdade o texto de 8 páginas mudaria sem o cliente ver.
  */
 // O next/font lê as opções no build: cada fonte numa constante própria, no topo do módulo,
 // com as opções escritas na chamada (sem objeto em volta nem variável).
 const f_inter = Inter({ subsets: ["latin"], display: "swap", preload: false });
-const f_poppins = Poppins({ subsets: ["latin"], display: "swap", preload: false, weight: ["400", "600", "700"] });
+const f_poppins = Poppins({ subsets: ["latin"], display: "swap", preload: false, weight: ["400", "600", "700"], style: ["normal", "italic"] });
 const f_montserrat = Montserrat({ subsets: ["latin"], display: "swap", preload: false });
 const f_roboto = Roboto({ subsets: ["latin"], display: "swap", preload: false });
 const f_opensans = Open_Sans({ subsets: ["latin"], display: "swap", preload: false });
@@ -63,7 +71,14 @@ const FONTES_DA_PAGINA: Record<string, { style: { fontFamily: string } }> = {
   Manrope: f_manrope,
 };
 
-/** A família para o font-family da página: a fonte servida daqui e a reserva ajustada; null se não for uma das 14. */
-export function familiaDaFonte(fonte: string) {
-  return Object.hasOwn(FONTES_DA_PAGINA, fonte) ? FONTES_DA_PAGINA[fonte].style.fontFamily : null;
+/** As que vêm com itálico (o style acima). */
+const COM_ITALICO = new Set(["Poppins"]);
+
+/**
+ * A família para o font-family: a fonte servida daqui e a reserva ajustada; null se não for uma
+ * das 14, ou se o texto pede itálico e ela não tem (aí o bloco busca a fonte no Google).
+ */
+export function familiaDaFonte(fonte: string, italico = false) {
+  if (!Object.hasOwn(FONTES_DA_PAGINA, fonte) || (italico && !COM_ITALICO.has(fonte))) return null;
+  return FONTES_DA_PAGINA[fonte].style.fontFamily;
 }

@@ -80,6 +80,15 @@
   display: flex;
   justify-content: center;
 }
+/* Fundo de imagem (28/11/2026): numa camada presa à tela, atrás de tudo. Era background-attachment:
+   fixed, que o Safari do iPhone ignora: a imagem esticava para cobrir a página inteira e a marca
+   ficava ampliada e borrada; no Android, o fixed redesenhava o fundo a cada rolagem. 100lvh, e não
+   inset: 0, para a imagem não reajustar quando a barra do navegador some. Embaixo, a cor de fundo. */
+.tela[data-fundo="imagem"] { isolation: isolate; }
+.tela[data-fundo="imagem"]::before {
+  content: ""; position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: -1;
+  background: var(--fundo-imagem) center / cover no-repeat;
+}
 
 .conteudo {
   width: 100%;
@@ -87,6 +96,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* 28/11/2026: link, e-mail ou palavra que não cabe sozinha na linha quebra, em vez de alargar a
+     página inteira (no celular, a página rolava para o lado). Herdado por todo texto dos blocos;
+     o texto que cabe não muda. "anywhere", e não "break-word": a lista é grade, e a grade mediria
+     a palavra inteira */
+  overflow-wrap: anywhere;
 }
 
 .avatar {
@@ -153,7 +167,12 @@
   line-height: 1.3;
   transition: transform 0.12s ease, filter 0.12s ease;
 }
-.botao:hover { transform: translateY(-2px); filter: brightness(1.06); }
+/* hover só onde existe mouse (28/11/2026): no toque, ele ficava preso no último botão tocado, e
+   quem voltava da aba nova achava o botão ainda levantado. O mesmo nos ícones, na foto e na seta
+   das unidades, na pausa do carrossel e no rodapé */
+@media (hover: hover) {
+  .botao:hover { transform: translateY(-2px); filter: brightness(1.06); }
+}
 .botao:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
 .botao .sub { display: block; font-weight: 400; font-size: 13px; opacity: 0.72; margin-top: 3px; }
 
@@ -218,7 +237,9 @@
 /* "cores das marcas": cada ícone na cor dele; sem cor de marca (TikTok, X, Threads,
    genéricos), fica a cor do texto */
 .redes[data-cor="marcas"] .icone { color: var(--marca, currentColor); }
-.icone:hover { transform: translateY(-2px); opacity: .85; }
+@media (hover: hover) {
+  .icone:hover { transform: translateY(-2px); opacity: .85; }
+}
 .icone:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* --encosto: numa linha de dois blocos, a imagem encosta na vizinha (ver fracoesNaTela) */
@@ -277,7 +298,7 @@
 }
 .videoTrilho::-webkit-scrollbar { display: none; }
 .videoTrilho > .video { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
-/* setas e bolinhas embaixo, na cor do texto da página: cada uma com 28 px de alvo para o dedo */
+/* setas e bolinhas embaixo, na cor do texto da página: 28 px de alvo com mouse, 44 no toque ("Toque", no fim) */
 .videoNavegar { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 10px; }
 .videoSeta, .videoPonto { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--texto); cursor: pointer; }
 .videoSeta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -294,7 +315,10 @@
 
 .rodape { margin-top: 44px; font-size: 12px; opacity: 0.45; text-align: center; }
 .rodape a { color: inherit; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
-.rodape a:hover span, .rodape a:focus-visible span { text-decoration: underline; text-underline-offset: 2px; }
+.rodape a:focus-visible span { text-decoration: underline; text-underline-offset: 2px; }
+@media (hover: hover) {
+  .rodape a:hover span { text-decoration: underline; text-underline-offset: 2px; }
+}
 .rodape svg { width: 13px; height: 13px; flex: none; }
 .rodape strong { font-weight: 700; }
 
@@ -310,7 +334,8 @@
    (como margem à direita, não gap: com gap a conta da volta sairia meio vão errada), e as
    duas porcentagens (flex-basis e translateX) contam sobre a largura do trilho, que é a do
    carrossel. Velocidade: --tempo segundos por imagem.
-   Para com o mouse em cima ou o foco dentro da janela (para clicar com calma) e no botão.
+   Para com o mouse em cima ou o foco dentro da janela (para clicar com calma), com o dedo
+   encostado nela (:active, 28/11/2026: no toque não há mouse em cima) e no botão.
    Quem pede menos movimento vê as imagens paradas, numa fileira que arrasta com o dedo. */
 .carrossel { width: 100%; --vao-esteira: 12px; }
 .janela { overflow: hidden; }
@@ -321,18 +346,22 @@
 @keyframes esteira {
   to { transform: translateX(calc(var(--n) * (var(--slide) + var(--vao-esteira)) * -1)); }
 }
-.janela:hover .trilho, .janela:focus-within .trilho, .carrossel[data-parado] .trilho { animation-play-state: paused; }
+.janela:hover .trilho, .janela:focus-within .trilho, .janela:active .trilho, .carrossel[data-parado] .trilho { animation-play-state: paused; }
 .slide { flex: 0 0 var(--slide); margin-right: var(--vao-esteira); overflow: hidden; }
 .slide a { display: block; }
 .slide a:focus-visible { outline: 3px solid var(--texto); outline-offset: -3px; }
 .slide img { width: 100%; height: auto; display: block; -webkit-user-drag: none; user-select: none; }
+/* a imagem que ainda não baixou (Carrossel.tsx) guarda o lugar sem mostrar o texto alternativo */
+.slide img:not([src]) { visibility: hidden; }
 .controles { display: flex; justify-content: center; margin-top: 8px; }
-/* pausa: o desenho é pequeno, a área de toque tem 24 px */
+/* pausa: o desenho é pequeno, a área de toque tem 24 px com mouse e 44 no toque ("Toque", no fim) */
 .pausar {
   width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--texto);
   display: grid; place-items: center; cursor: pointer; border-radius: 50%; opacity: .55;
 }
-.pausar:hover { opacity: .9; }
+@media (hover: hover) {
+  .pausar:hover { opacity: .9; }
+}
 .pausar:focus-visible { outline: 2px solid var(--texto); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .trilho { animation: none; }
@@ -358,7 +387,9 @@
 }
 .unidadeFoto { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: color-mix(in srgb, var(--cor-cartao-texto, var(--texto)) 8%, transparent); }
 .unidadeFoto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
-a.unidadeFoto:hover img { transform: scale(1.03); }
+@media (hover: hover) {
+  a.unidadeFoto:hover img { transform: scale(1.03); }
+}
 /* texto do cartão em grade: nome, endereço e a seta. Cartão largo: a seta ao lado das duas
    linhas. Cartão estreito (duas ou três por linha no celular): a seta fica só ao lado do nome
    e o endereço usa a largura toda; senão ele quebrava palavra por palavra. Quem decide é a
@@ -371,11 +402,16 @@ a.unidadeFoto:hover img { transform: scale(1.03); }
 }
 .unidadeNome { grid-area: nome; margin: 0; font-weight: 700; font-size: calc(var(--letra, 14px) * 1.15); line-height: 1.3; overflow-wrap: anywhere; }
 .unidadeEndereco { grid-area: endereco; margin: 0; font-size: var(--letra, 14px); line-height: 1.45; opacity: 0.8; white-space: pre-line; }
+/* o CEP inteiro numa linha (28/11/2026): quebrava no hífen, "18150-" numa linha e "000" na outra.
+   Bloco em linha, e não nowrap: se nem a linha inteira couber o CEP, ele ainda quebra, sem vazar */
+.cep { display: inline-block; }
 .unidadeSeta {
   grid-area: seta; align-self: center; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   background: var(--destaque); color: var(--texto-botao); transition: transform 0.15s ease;
 }
-.unidadeSeta:hover { transform: translateX(2px); }
+@media (hover: hover) {
+  .unidadeSeta:hover { transform: translateX(2px); }
+}
 .unidadeSeta:focus-visible { outline: 3px solid var(--cor-cartao-texto, var(--texto)); outline-offset: 2px; }
 @container (max-width: 260px) {
   .unidadeTexto { grid-template-areas: "nome seta" "endereco endereco"; column-gap: 8px; padding: 12px 12px 14px; }
@@ -422,4 +458,22 @@ a.unidadeFoto:hover img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) {
   .celula[data-animacao] :is(.moldura, .botao, .icone),
   .celula[data-animacao] :is(.moldura, .botao)::after { animation: none; }
+}
+
+/* ===== Toque (28/11/2026) =====
+   No celular e no tablet, todo controle tem pelo menos 44 px para o dedo, sem mudar o desenho nem
+   empurrar nada. A pausa do carrossel cresce com margem negativa do mesmo tanto; o rodapé e a seta
+   das unidades ganham uma área invisível em volta (posição absoluta, fora do layout). Só as setas e
+   bolinhas da galeria de vídeo se afastam: lado a lado, não dava para cada uma ter 44 px sem crescer;
+   embaixo, a margem negativa devolve os 8 px que elas ganharam de altura. Com mouse, fica como era. */
+@media (pointer: coarse), (max-width: 640px) {
+  .pausar { width: 44px; height: 44px; margin: -10px 0; }
+  .rodape a { position: relative; }
+  .rodape a::after { content: ""; position: absolute; inset: calc(50% - 22px) -12px; }
+  .unidadeSeta { position: relative; }
+  .unidadeSeta::before { content: ""; position: absolute; inset: calc(50% - 22px); border-radius: 50%; }
+  /* position: por cima da legenda, que sobe 2 px por baixo dos botões com a margem negativa */
+  .videoNavegar { position: relative; gap: 0; margin-top: 2px; margin-bottom: -8px; }
+  .videoSeta, .videoPonto { width: 44px; height: 44px; }
+  .videoSeta { flex-shrink: 0; }
 }

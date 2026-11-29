@@ -40,17 +40,19 @@ export const RAIO: Record<string, string> = {
   contorno: "12px",
 };
 
+/** O fundo é uma imagem (com arquivo): sem ele, a página fica na cor de fundo. */
+export const temImagemDeFundo = (p: Pick<TemaPagina, "fundoTipo" | "fundoImagemUrl">) => p.fundoTipo === "imagem" && !!p.fundoImagemUrl;
+
 export function variaveisDoTema(p: TemaPagina): React.CSSProperties {
-  const fundo =
-    p.fundoTipo === "gradiente" && p.fundoCorFim
-      ? `linear-gradient(160deg, ${p.corFundo} 0%, ${p.fundoCorFim} 100%)`
-      : p.fundoTipo === "imagem" && p.fundoImagemUrl
-        ? `url(${p.fundoImagemUrl}) center/cover no-repeat fixed`
-        : p.corFundo;
+  // A imagem de fundo vai à parte (--fundo-imagem), numa camada presa à tela (pagina.module.css,
+  // .tela[data-fundo="imagem"]), com a cor de fundo embaixo. 28/11/2026: era "fixed" aqui, que o
+  // Safari do iPhone ignora (a imagem esticava na página inteira, ampliada e borrada)
+  const fundo = p.fundoTipo === "gradiente" && p.fundoCorFim ? `linear-gradient(160deg, ${p.corFundo} 0%, ${p.fundoCorFim} 100%)` : p.corFundo;
 
   return {
     "--fundo": p.corFundo,
     "--fundo-camada": fundo,
+    ...(temImagemDeFundo(p) && { "--fundo-imagem": `url(${JSON.stringify(p.fundoImagemUrl)})` }),
     "--texto": p.corTexto,
     "--destaque": p.corDestaque,
     "--texto-botao": p.corTextoBotao,

@@ -30,7 +30,7 @@
 <!-- Tudo o que a página usa mora nesta pasta (CSS do Tailwind, Alpine.js, fontes, imagens),
      para subir pelo FTP e funcionar sozinha. A exceção é o DMetric, que conta as visitas no
      servidor dele -->
-<link rel="stylesheet" href="../assets/css/site.css?v=3607251723">
+<link rel="stylesheet" href="../assets/css/site.css?v=2740761125">
 <script defer src="https://dspace.verts.me/dm.js"></script>
 <script defer src="../assets/js/site.js?v=3121252400"></script>
 <script defer src="../assets/js/alpine.min.js"></script>
@@ -146,7 +146,7 @@
 
 <header class="py-[22px]">
   <div class="envoltorio relative flex justify-center">
-    <a class="inline-flex items-center gap-2.5 rounded text-[13px] tracking-[.01em] text-apoio-claro hover:text-off focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-off" href="https://www.dunamiscompany.com.br/">
+    <a class="-my-3 inline-flex items-center gap-2.5 rounded py-3 text-[13px] tracking-[.01em] text-apoio-claro hover:text-off focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-off" href="https://www.dunamiscompany.com.br/">
       <span>Developed by</span>
       <img class="w-32" src="../img/logo-horizontal-branco.webp" alt="Dunamis Company" width="384" height="39">
     </a>
@@ -165,9 +165,10 @@
        iPhones somem no fundo embaixo e o texto, 20% maior, sobe por cima do esmaecido. Os iPhones vêm
        antes do texto no HTML (e o lg:order-last os leva para a direita no computador): com internet
        lenta o HTML chega em pedaços, e com o texto antes ele aparecia sozinho e pulava 365 px quando
-       os iPhones chegavam (CLS de 0,47, achado em 21/10/2026) -->
+       os iPhones chegavam (CLS de 0,47, achado em 21/10/2026). O grid-cols-1 (28/11/2026): sem ele,
+       abaixo de 333 px os dois iPhones (44vw cada) alargavam a coluna e a página vazava 2 px para o lado -->
   <section class="pt-[clamp(24px,5vw,64px)] pb-[clamp(72px,10vw,128px)]" aria-labelledby="titulo">
-    <div class="envoltorio grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:gap-12">
+    <div class="envoltorio grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:gap-12">
       <div class="topo-celulares relative flex justify-center pt-4 lg:order-last" aria-hidden="true">
         <div class="iphone w-[min(260px,44vw)] translate-x-[18%] -translate-y-[6%]" style="--cor-topo:#523E31" data-topo="escuro" data-base="escuro"><div class="tela"><img src="../img/nalicuscuzbar.webp" srcset="../img/nalicuscuzbar-360.webp 360w, ../img/nalicuscuzbar.webp 600w" sizes="(min-width: 37rem) 250px, 42vw" alt="" width="600" height="1298" fetchpriority="high"></div></div>
         <div class="iphone z-10 -ml-[14%] w-[min(260px,44vw)]" style="--cor-topo:#EAC2BD" data-topo="claro" data-base="claro"><div class="tela"><img src="../img/lojasmari.webp" srcset="../img/lojasmari-360.webp 360w, ../img/lojasmari.webp 600w" sizes="(min-width: 37rem) 250px, 42vw" alt="" width="600" height="1298" fetchpriority="high"></div></div>
@@ -441,7 +442,7 @@
   <div class="envoltorio flex flex-wrap items-center justify-between gap-4">
     <p>Dunamis Company LTDA. · Sorocaba/SP, Brazil · CNPJ 52.632.995/0001-07</p>
     <p>
-      <a class="inline-flex items-center gap-1.5 underline underline-offset-[3px] hover:text-off" href="https://www.dunamiscompany.com.br/">
+      <a class="-my-3 inline-flex items-center gap-1.5 py-3 underline underline-offset-[3px] hover:text-off" href="https://www.dunamiscompany.com.br/">
         <!-- cursor de mouse: é um site (ícone mouse-pointer-2 do Lucide, licença ISC) -->
         <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>
         dunamiscompany.com.br

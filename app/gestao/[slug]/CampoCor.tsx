@@ -33,6 +33,10 @@ export default function CampoCor({
           value={cor}
           onChange={(e) => setCor(e.target.value)}
           spellCheck={false}
+          // o hex no celular: letras maiúsculas e sem corretor (28/11/2026)
+          autoCapitalize="characters"
+          autoCorrect="off"
+          aria-label={`${rotulo} em hexadecimal`}
         />
       </div>
     </div>

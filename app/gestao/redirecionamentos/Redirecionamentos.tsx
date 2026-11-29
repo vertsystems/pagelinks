@@ -23,6 +23,9 @@ export type ItemRedirecionamento = {
   criado: string;
 };
 
+/** "6.421 acessos", como no cabeçalho da página (28/11/2026: o item saía "6421") */
+const inteiro = new Intl.NumberFormat("pt-BR");
+
 /**
  * Formulário em cima (criar, ou editar o que foi escolhido na lista) e a lista embaixo.
  * Os campos são controlados: o React limpa o formulário depois de toda ação, e assim um
@@ -182,7 +185,7 @@ export default function Redirecionamentos({
                   )}
                 </p>
                 <p className={estilos.meta}>
-                  {item.acessos} {item.acessos === 1 ? "acesso" : "acessos"}
+                  {inteiro.format(item.acessos)} {item.acessos === 1 ? "acesso" : "acessos"}
                   {item.ultimoAcesso && (
                     <span title={item.ultimoAcessoCompleto ?? undefined}> · último {item.ultimoAcesso}</span>
                   )}

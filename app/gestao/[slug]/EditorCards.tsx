@@ -299,22 +299,52 @@ export default function EditorCards({
     if (a.atual.join() !== a.inicial.join()) gravarOrdem(a.atual, a.id);
   }
 
-  // Pelo teclado: com a alça em foco, ↑ e ↓ andam uma posição (e gravam).
-  function teclado(e: React.KeyboardEvent, id: string) {
-    const passo = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
-    if (!passo || arraste.current) return;
-    e.preventDefault();
+  // Uma posição para cima ou para baixo (e grava): pelas setas do teclado, com a alça em foco, e
+  // pelos botões Subir e Descer do bloco aberto (28/11/2026: no toque, mudar a ordem não pode
+  // depender só de arrastar). `botao` é o Subir ou Descer tocado: a página rola o quanto o bloco
+  // andou, e o botão continua embaixo do dedo para o próximo toque.
+  function mover(id: string, passo: -1 | 1, botao?: HTMLElement) {
     const ids = lista.map((c) => c.id);
     const de = ids.indexOf(id);
     const para = de + passo;
     if (para < 0 || para >= ids.length) return;
     ids.splice(de, 1);
     ids.splice(para, 0, id);
+    const antes = botao?.getBoundingClientRect().top;
     flushSync(() => setOrdem(ids));
-    // mover o nó na página pode tirar o foco dele: devolve, e mantém o bloco à vista
-    elemento(id, "data-alca")?.focus();
-    elemento(id)?.scrollIntoView({ block: "nearest" });
+    if (botao && antes !== undefined) {
+      window.scrollBy(0, botao.getBoundingClientRect().top - antes);
+      // no primeiro ou no último lugar o botão fica desligado: o foco vai para o outro
+      const foco = botao.matches(":disabled") ? botao.parentElement?.querySelector<HTMLElement>("button:not(:disabled)") : botao;
+      foco?.focus({ preventScroll: true });
+    } else {
+      // mover o nó na página pode tirar o foco dele: devolve, e mantém o bloco à vista
+      elemento(id, "data-alca")?.focus();
+      elemento(id)?.scrollIntoView({ block: "nearest" });
+    }
     gravarOrdem(ids, id);
+  }
+
+  // Pelo teclado: com a alça em foco, ↑ e ↓ andam uma posição (e gravam).
+  function teclado(e: React.KeyboardEvent, id: string) {
+    const passo = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+    if (!passo || arraste.current) return;
+    e.preventDefault();
+    mover(id, passo);
+  }
+
+  // Fechar pelo pé do bloco (celular, 28/11/2026): o bloco encolhe e a página volta até ele, em vez
+  // de deixar a pessoa no meio dos blocos de baixo.
+  function fechar(id: string) {
+    flushSync(() => setAberto(null));
+    elemento(id)?.scrollIntoView({ block: "center" });
+  }
+
+  function excluir(card: Card) {
+    if (confirm(`Excluir o bloco "${card.titulo ?? "sem texto"}"? Isso não volta.`)) {
+      excluirCard(card.id);
+      setAberto(null);
+    }
   }
 
   // saiu da tela no meio de um arraste: solta a janela e para a rolagem automática
@@ -346,7 +376,7 @@ export default function EditorCards({
       <p className={estilos.somenteLeitor} aria-live="polite">{aviso}</p>
 
       <div ref={listaRef} className={`${estilos.listaCards} ${arrastando ? estilos.listaArrastando : ""}`}>
-        {lista.map((card) => {
+        {lista.map((card, i) => {
           const usa = camposDoTipo(card.tipo);
           const estaAberto = aberto === card.id;
           const nomeTipo = TIPOS.find((t) => t.valor === card.tipo)?.nome ?? card.tipo;
@@ -379,12 +409,8 @@ export default function EditorCards({
                   const largura = String(valorNaTela(valoresPorTela(card, "largura"), "largura", tela).valor);
                   return largura !== "inteira" && <span className={estilos.cardLargura} title="Largura na linha">{largura}</span>;
                 })()}
-                <button
-                  type="button"
-                  className={estilos.cardTitulo}
-                  onClick={() => setAberto(estaAberto ? null : card.id)}
-                  style={{ background: "none", border: 0, color: "inherit", textAlign: "left", cursor: "pointer", font: "inherit" }}
-                >
+                {/* no celular e no toque, o título se estica pela linha inteira (gestao.module.css) */}
+                <button type="button" className={estilos.cardTitulo} onClick={() => setAberto(estaAberto ? null : card.id)}>
                   {card.titulo || (card.tipo === "lista" && lerItens(card.itens)[0]) || <em>{card.tipo === "lista" ? "sem itens" : "sem texto"}</em>}
                 </button>
 
@@ -411,6 +437,33 @@ export default function EditorCards({
 
               {estaAberto && (
                 <div className={estilos.cardCorpo}>
+                  {/* mudar a ordem sem arrastar: no celular, no tablet e no toque (no computador, escondido) */}
+                  {lista.length > 1 && (
+                    <div className={estilos.moverBloco}>
+                      <span>
+                        Posição {i + 1} de {lista.length}
+                      </span>
+                      {/* os dois juntos: sem espaço, descem juntos para a linha de baixo */}
+                      <div className={estilos.moverBotoes}>
+                        <button
+                          type="button"
+                          className={`${estilos.btn} ${estilos.btnFantasma} ${estilos.btnMini}`}
+                          disabled={i === 0}
+                          onClick={(e) => mover(card.id, -1, e.currentTarget)}
+                        >
+                          <span aria-hidden="true">↑</span> Subir
+                        </button>
+                        <button
+                          type="button"
+                          className={`${estilos.btn} ${estilos.btnFantasma} ${estilos.btnMini}`}
+                          disabled={i === lista.length - 1}
+                          onClick={(e) => mover(card.id, 1, e.currentTarget)}
+                        >
+                          <span aria-hidden="true">↓</span> Descer
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <form action={salvarCard.bind(null, card.id)}>
                     <div className={estilos.campos}>
                       <div className={estilos.doisCampos}>
@@ -596,7 +649,8 @@ export default function EditorCards({
                         <div className={estilos.doisCampos}>
                           <div className={estilos.campo}>
                             <label htmlFor={`tel-${card.id}`}>Número com DDI e DDD</label>
-                            <input id={`tel-${card.id}`} type="text" name="telefone" defaultValue={card.telefone ?? ""} placeholder="5513997287738" />
+                            {/* teclado de números no celular (o campo continua texto) */}
+                            <input id={`tel-${card.id}`} type="text" inputMode="tel" autoComplete="off" name="telefone" defaultValue={card.telefone ?? ""} placeholder="5513997287738" />
                           </div>
                           <div className={estilos.campo}>
                             <label htmlFor={`msg-${card.id}`}>Mensagem que já vem escrita</label>
@@ -633,18 +687,19 @@ export default function EditorCards({
                       </div>
                     </div>
 
+                    {/* no celular a barra gruda no pé da tela, com o Fechar; o Excluir bloco sai dela e
+                        vai logo abaixo (os três não cabiam numa linha em 360 px) */}
                     <div className={estilos.salvarBarra}>
                       <BotaoSalvar rotulo="Salvar bloco" />
-                      <button
-                        type="button"
-                        className={`${estilos.btn} ${estilos.btnPerigo} ${estilos.btnMini}`}
-                        onClick={() => {
-                          if (confirm(`Excluir o bloco "${card.titulo ?? "sem texto"}"? Isso não volta.`)) {
-                            excluirCard(card.id);
-                            setAberto(null);
-                          }
-                        }}
-                      >
+                      <button type="button" className={`${estilos.btn} ${estilos.btnFantasma} ${estilos.btnMini} ${estilos.fecharBloco}`} onClick={() => fechar(card.id)}>
+                        Fechar
+                      </button>
+                      <button type="button" className={`${estilos.btn} ${estilos.btnPerigo} ${estilos.btnMini} ${estilos.excluirNaBarra}`} onClick={() => excluir(card)}>
+                        Excluir bloco
+                      </button>
+                    </div>
+                    <div className={estilos.excluirForaDaBarra}>
+                      <button type="button" className={`${estilos.btn} ${estilos.btnPerigo} ${estilos.btnMini}`} onClick={() => excluir(card)}>
                         Excluir bloco
                       </button>
                     </div>

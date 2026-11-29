@@ -11,7 +11,7 @@ export default async function NovoCliente() {
       <div className={estilos.cabecalho}>
         <div>
           <p style={{ marginBottom: 6 }}>
-            <Link href="/gestao" style={{ color: "var(--g-suave)", textDecoration: "none", fontSize: 13 }}>
+            <Link className={estilos.voltar} href="/gestao">
               ← Todos os clientes
             </Link>
           </p>

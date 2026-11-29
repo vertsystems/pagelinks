@@ -106,6 +106,12 @@ export default function EditorIcones({
                 placeholder={rede.exemplo}
                 aria-label={`Link do ícone ${rede.nome}`}
                 required
+                // texto, e não url (aceita número e e-mail): o teclado certo vem do inputMode, sem
+                // maiúscula nem corretor no link (28/11/2026)
+                inputMode={rede.id === "whatsapp" || rede.id === "telefone" ? "tel" : rede.id === "email" ? "email" : "url"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
               />
               <div className={estilos.cardAcoes}>
                 <button type="button" className={estilos.iconeBtn} disabled={i === 0} onClick={() => mover(i, -1)} title="Antes (mais à esquerda)" aria-label="Mover para a esquerda">↑</button>

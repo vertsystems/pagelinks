@@ -106,7 +106,8 @@ export default async function ListaClientesPagina({
             atualizados por último primeiro
           </p>
         </div>
-        <Link className={estilos.btn} href="/gestao/novo">
+        {/* no celular o Novo do topo basta (28/11/2026): este descia a busca e a lista */}
+        <Link className={`${estilos.btn} ${estilos.esconderNoCelular}`} href="/gestao/novo">
           Novo cliente
         </Link>
       </div>

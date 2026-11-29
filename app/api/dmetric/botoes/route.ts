@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { REDE_POR_ID } from "@/lib/redes";
+import { bearerConfere } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,7 @@ const CLICAVEIS = new Set(["link", "destaque", "whatsapp", "imagem", "redes", "c
  * primeiro da página). Botão fora do ar só aparece se teve clique no período.
  */
 export async function GET(request: Request) {
-  const segredo = process.env.DMETRIC_PAGELINKS_SEGREDO;
-  if (!segredo || request.headers.get("authorization") !== `Bearer ${segredo}`) {
+  if (!bearerConfere(request, process.env.DMETRIC_PAGELINKS_SEGREDO)) {
     return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   }
   const busca = new URL(request.url).searchParams;
@@ -52,6 +52,7 @@ export async function GET(request: Request) {
               titulo: true,
               url: true,
               imagemUrl: true,
+              telefone: true,
               ativo: true,
               publicarEm: true,
               despublicarEm: true,
@@ -82,13 +83,22 @@ export async function GET(request: Request) {
   const soma = (filtro: (k: (typeof contagem)[number]) => boolean) =>
     contagem.filter(filtro).reduce((t, k) => t + k._count._all, 0);
 
-  // No ar agora, como a página mostra: ativo e dentro de publicarEm/despublicarEm.
+  // No ar agora, como a página mostra: ativo, dentro de publicarEm/despublicarEm, e com o que o
+  // bloco precisa para aparecer (as mesmas condições de app/[slug]/page.tsx). 28/11/2026: um bloco
+  // de unidades ainda vazio em 2º lugar fazia o 3º botão da página aparecer como posição 4.
+  const aparece = (c: (typeof cards)[number]) =>
+    c.tipo === "whatsapp" ? !!c.telefone
+    : c.tipo === "carrossel" ? c.imagens.length > 0
+    : c.tipo === "unidades" ? c.unidades.length > 0
+    : c.tipo === "redes" ? c.icones.length > 0 || !!c.url
+    : c.tipo === "imagem" ? !!c.imagemUrl
+    : true;
   const agora = new Date();
   let posicao = 0;
   const botoes = cards
     .map((c) => {
       const noAr =
-        c.ativo && (!c.publicarEm || c.publicarEm <= agora) && (!c.despublicarEm || c.despublicarEm >= agora);
+        c.ativo && aparece(c) && (!c.publicarEm || c.publicarEm <= agora) && (!c.despublicarEm || c.despublicarEm >= agora);
       const cliques = soma((k) => k.cardId === c.id);
       const itens =
         c.tipo === "redes"

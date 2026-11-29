@@ -45,6 +45,12 @@ export default function BarraAjuste({
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendente = useRef<number | null>(null);
   const gravarAoSair = useRef(aoGravar);
+  // Desfazer (28/11/2026): no celular, o toque que para a rolagem pode cair na barra e mudar a
+  // página no ar. Depois de gravar, o "desfazer" fica uns segundos na tela (só no toque, pelo CSS)
+  // e volta ao valor de antes do gesto; o "voltar ao padrão" leva ao padrão, que é outra coisa.
+  const antesDoGesto = useRef<{ valor: number; proprio: boolean } | null>(null);
+  const [desfazer, setDesfazer] = useState<{ valor: number; proprio: boolean } | null>(null);
+  const esperaDesfazer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     gravarAoSair.current = aoGravar;
@@ -53,12 +59,20 @@ export default function BarraAjuste({
   useEffect(
     () => () => {
       if (espera.current) clearTimeout(espera.current);
+      if (esperaDesfazer.current) clearTimeout(esperaDesfazer.current);
       if (pendente.current !== null) gravarAoSair.current(pendente.current);
     },
     [],
   );
 
+  function oferecerDesfazer(antes: { valor: number; proprio: boolean } | null) {
+    if (esperaDesfazer.current) clearTimeout(esperaDesfazer.current);
+    setDesfazer(antes);
+    if (antes) esperaDesfazer.current = setTimeout(() => setDesfazer(null), 6000);
+  }
+
   function mudar(novo: number) {
+    antesDoGesto.current ??= { valor, proprio };
     setValor(novo);
     setProprio(true);
     aoMover(novo);
@@ -67,15 +81,33 @@ export default function BarraAjuste({
     espera.current = setTimeout(() => {
       pendente.current = null;
       aoGravar(novo);
+      const antes = antesDoGesto.current;
+      antesDoGesto.current = null;
+      oferecerDesfazer(antes && antes.valor !== novo ? antes : null);
     }, 500);
   }
 
   function voltarAgora() {
     pendente.current = null;
+    antesDoGesto.current = null;
+    oferecerDesfazer(null);
     if (espera.current) clearTimeout(espera.current);
     setValor(voltar.valor);
     setProprio(false);
     voltar.aoVoltar();
+  }
+
+  function desfazerAgora() {
+    if (!desfazer) return;
+    if (!desfazer.proprio) return voltarAgora();
+    // um gesto novo ainda por gravar perde para o desfazer
+    pendente.current = null;
+    antesDoGesto.current = null;
+    if (espera.current) clearTimeout(espera.current);
+    oferecerDesfazer(null);
+    setValor(desfazer.valor);
+    aoMover(desfazer.valor);
+    aoGravar(desfazer.valor);
   }
 
   return (
@@ -97,6 +129,16 @@ export default function BarraAjuste({
         </button>
       ) : (
         nota && <span className={estilos.notaTela}>{nota}</span>
+      )}
+      {desfazer && (
+        <button
+          type="button"
+          className={`${estilos.tamanhoPadrao} ${estilos.desfazerAjuste}`}
+          onClick={desfazerAgora}
+          aria-label={`Desfazer: ${rotulo} volta para ${desfazer.valor}${faixa.unidade === "%" ? "%" : faixa.unidade === "px" ? " px" : ""}`}
+        >
+          desfazer
+        </button>
       )}
     </div>
   );

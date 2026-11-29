@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * Token da sessão do painel: "<dados>.<assinatura>", com HMAC-SHA256 sobre os dados.
@@ -22,6 +22,17 @@ export function criarToken(uid: string) {
   const sessao: Sessao = { uid, exp: Date.now() + DURACAO_SESSAO };
   const dados = Buffer.from(JSON.stringify(sessao)).toString("base64url");
   return `${dados}.${assinar(dados)}`;
+}
+
+/**
+ * O "Authorization: Bearer <segredo>" das rotas chamadas por máquina (o cron da Vercel, o DMetric).
+ * Comparado em tempo constante, pelo sha256 dos dois lados (assim o tamanho também não vaza).
+ * 28/11/2026: era !== de texto, que responde mais rápido quanto mais cedo o primeiro erro.
+ */
+export function bearerConfere(request: Request, segredo: string | undefined) {
+  if (!segredo) return false;
+  const resumo = (texto: string) => createHash("sha256").update(texto).digest();
+  return timingSafeEqual(resumo(request.headers.get("authorization") ?? ""), resumo(`Bearer ${segredo}`));
 }
 
 /** Devolve a sessão se a assinatura confere e ela não venceu; senão, null. */

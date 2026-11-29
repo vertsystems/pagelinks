@@ -33,10 +33,24 @@ export const useVer = () => useContext(ContextoVer);
 
 export const nomeDaTela = (tela: Tela) => TELAS.find((t) => t.id === tela)!.nome.toLowerCase();
 
-/** Aviso no topo do editor quando a tela editada não é o celular. */
-export function AvisoTela() {
+/**
+ * Aviso no topo do editor quando a tela editada não é o celular. `compacto` é a linha curta da
+ * folha da prévia no celular (28/11/2026), onde se troca a tela: o aviso do topo fica longe dali.
+ * Sem role="status": o do topo já avisa o leitor de tela.
+ */
+export function AvisoTela({ compacto = false }: { compacto?: boolean }) {
   const { tela, setTela } = useTela();
   if (tela === "celular") return null;
+  if (compacto) {
+    return (
+      <p className={estilos.avisoTelaFolha}>
+        <strong>Editando o layout do {nomeDaTela(tela)}.</strong>{" "}
+        <button type="button" onClick={() => setTela("celular")}>
+          Voltar ao celular
+        </button>
+      </p>
+    );
+  }
   return (
     <div className={estilos.avisoTela} role="status">
       <strong>Editando o layout do {nomeDaTela(tela)}.</strong> Tamanhos, espaços e larguras que você mexer agora

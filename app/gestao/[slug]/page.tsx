@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +20,11 @@ import BotaoExcluir from "./BotaoExcluir";
 import estilos from "../gestao.module.css";
 
 export const dynamic = "force-dynamic";
+
+// No Chrome do Android, o teclado encolhe a página (e não só a área visível): o Salvar, que gruda no
+// pé da tela no celular, fica logo acima do teclado em vez de atrás dele. O Safari ignora a opção
+// (28/11/2026)
+export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export default async function EditorCliente({ params }: { params: Promise<{ slug: string }> }) {
   await exigirAdmin();
@@ -66,7 +72,8 @@ export default async function EditorCliente({ params }: { params: Promise<{ slug
       <div className={estilos.cabecalho}>
         <div>
           <p style={{ marginBottom: 6 }}>
-            <Link href="/gestao" style={{ color: "var(--g-suave)", textDecoration: "none", fontSize: 13 }}>
+            {/* .voltar: o mesmo visual, com 44 px para o dedo no celular (28/11/2026) */}
+            <Link href="/gestao" className={estilos.voltar}>
               ← Todos os clientes
             </Link>
           </p>

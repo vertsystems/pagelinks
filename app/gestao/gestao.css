@@ -42,6 +42,9 @@
   --g-topo-botao-borda: rgb(240 243 250 / .24);
   --g-topo-hover: rgb(240 243 250 / .1);
   --g-topo-sombra: 0 12px 32px rgb(28 46 74 / .22);
+  /* menu aberto do topo no celular e no tablet (28/11/2026): o mesmo cinza, quase sólido, porque o
+     desfoque do topo não chega embaixo dele */
+  --g-topo-menu: rgb(22 24 28 / .97);
   /* a prévia na silhueta do aparelho (Previa.tsx): grafite, com o aro um tom acima, e a base
      de alumínio do MacBook */
   --g-aparelho: #1C1C1F;
@@ -59,6 +62,12 @@
   --g-pendente-fundo: #FFF6D9;
   --g-ok-fundo: #E5F6EB;
   --g-sombra: 0 20px 50px rgb(57 88 134 / .22);
+  /* editor no celular (28/11/2026): a folha da prévia, que sobe do pé da tela (sombra para cima), e o
+     botão "Prévia", que flutua por cima do editor */
+  --g-sombra-folha: 0 -12px 32px rgb(28 46 74 / .18);
+  --g-sombra-flutuante: 0 8px 22px rgb(28 46 74 / .3);
+  /* contorno das bolinhas de cor da barra do texto: a branca aparece no claro, a preta no escuro */
+  --g-amostra-borda: rgb(0 0 0 / .2);
   /* etiqueta de cada tipo de bloco no editor: tons suaves, texto da mesma cor mais escuro (contraste de 5,8:1 a 6,7:1) */
   --g-tipo-link: #DCEBFF; --g-tipo-link-texto: #1D4F91;
   --g-tipo-destaque: #FFE6C7; --g-tipo-destaque-texto: #8A4500;
@@ -103,6 +112,7 @@
   --g-topo-botao-borda: rgb(232 237 234 / .22);
   --g-topo-hover: rgb(232 237 234 / .08);
   --g-topo-sombra: 0 12px 32px rgb(0 0 0 / .45);
+  --g-topo-menu: rgb(40 44 42 / .97);
   /* aparelho da prévia: o aro mais claro, para o grafite não sumir no fundo escuro */
   --g-aparelho: #1C1C1F;
   --g-aparelho-aro: #4A4A52;
@@ -118,6 +128,10 @@
   --g-pendente-fundo: rgb(250 204 21 / .09);
   --g-ok-fundo: rgb(34 197 94 / .09);
   --g-sombra: 0 20px 50px rgb(0 0 0 / .4);
+  --g-sombra-folha: 0 -12px 32px rgb(0 0 0 / .55);
+  --g-sombra-flutuante: 0 8px 22px rgb(0 0 0 / .6);
+  /* a bolinha #111 da barra do texto sumia no fundo escuro com o contorno preto (1,02:1) */
+  --g-amostra-borda: rgba(232,237,234,.4);
   /* etiqueta de cada tipo de bloco: a cor translúcida sobre o cartão escuro (contraste de 8:1 a 10,6:1) */
   --g-tipo-link: rgb(96 165 250 / .16); --g-tipo-link-texto: #93C5FD;
   --g-tipo-destaque: rgb(251 146 60 / .16); --g-tipo-destaque-texto: #FDBA74;
@@ -135,3 +149,14 @@
 /* o fundo da página acompanha o tema, para a rolagem elástica não mostrar branco no escuro */
 body:has([data-tema="claro"]) { background: #F0F3FA; }
 body:has([data-tema="escuro"]) { background: #0B0F0D; }
+
+/* Editor no celular e no toque (28/11/2026). No escuro, a borda dos campos (.10) dava 1,28:1 com o
+   cartão e o campo quase sumia no sol: .40 dá 3,4:1. No computador, como estava */
+@media (max-width: 640px), (pointer: coarse) {
+  [data-tema="escuro"] { --g-campo-borda: rgba(232,237,234,.40); }
+}
+/* o campo focado não para embaixo da barra do Salvar, que gruda no pé da tela (data-folha: a prévia
+   do editor) */
+@media (max-width: 640px) {
+  html:has([data-folha]) { scroll-padding-bottom: 80px; }
+}

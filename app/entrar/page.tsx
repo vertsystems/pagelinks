@@ -15,10 +15,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Entrar({ searchParams }: { searchParams: Promise<{ de?: string }> }) {
+export default async function Entrar({ searchParams }: { searchParams: Promise<{ de?: string | string[] }> }) {
   const { de } = await searchParams;
   // Só volta para dentro do painel: o "de" vem da URL e não pode virar redirecionamento para fora.
-  const destino = de?.startsWith("/gestao") ? de : "/gestao";
+  // Com o "de" repetido no endereço ele chega como lista, e a página dava erro 500 (28/11/2026)
+  const destino = typeof de === "string" && de.startsWith("/gestao") ? de : "/gestao";
 
   const usuario = await usuarioLogado();
   if (usuario?.papel === "admin") redirect(destino);
@@ -28,8 +29,11 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   return (
     <div className={estilos.tela} data-tema={tema}>
       <header className={estilos.topo}>
+        {/* a mesma logo do topo do painel (28/11/2026): o texto antigo aparecia como "Page  Links" */}
         <span className={estilos.marca}>
-          <b>Page</b>Links <span>· gestão</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-pagelinks.png" alt="PageLinks" width={108} height={24} />
+          <span>· gestão</span>
         </span>
         <BotaoTema inicial={tema} />
       </header>

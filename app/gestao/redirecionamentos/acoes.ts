@@ -77,6 +77,8 @@ export async function salvarRedirecionamento(_anterior: EstadoRedirecionamento, 
 
 export async function excluirRedirecionamento(id: string) {
   await exigirAdmin();
+  // 28/11/2026: sem id, o where vazio apagava todos os redirecionamentos de uma vez
+  if (typeof id !== "string" || !id) return;
   await prisma.redirecionamento.deleteMany({ where: { id } });
   revalidatePath(TELA);
 }

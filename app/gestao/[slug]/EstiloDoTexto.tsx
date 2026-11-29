@@ -109,6 +109,8 @@ export default function EstiloDoTexto({
             onChange={(e) => escolherCor(e.target.value.trim())}
             aria-label="Cor do texto em hexadecimal"
             spellCheck={false}
+            autoCapitalize="characters"
+            autoCorrect="off"
           />
         </div>
         {cor && (
