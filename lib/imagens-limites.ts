@@ -6,8 +6,13 @@
 export type UsoImagem = "avatar" | "cabecalho" | "card" | "fundo";
 export type CampoImagemPagina = "avatarUrl" | "cabecalhoImagemUrl" | "fundoImagemUrl";
 
-/** Entra WebP ou PNG; sai sempre WebP q90. */
-export const FORMATOS_ACEITOS = ["image/webp", "image/png"];
+/**
+ * Entra WebP, PNG ou JPEG (a foto do celular, desde 29/11/2026); sai sempre WebP q90. É também o
+ * accept dos campos do editor: sem image/heic na lista, o iPhone entrega a foto da galeria (HEIC)
+ * já em JPEG. O HEIC que chegar mesmo assim, o navegador converte antes de enviar
+ * (app/gestao/[slug]/prepararImagem.ts): o sharp do servidor não abre HEIC.
+ */
+export const FORMATOS_ACEITOS = ["image/webp", "image/png", "image/jpeg"];
 
 /** Teto do envio. A Vercel corta o corpo da requisição em 4,5 MB. */
 export const LIMITE_ENVIO = 4 * 1024 * 1024;

@@ -517,17 +517,17 @@ async function localizarAlvo(alvo: AlvoImagem) {
   return null;
 }
 
-/** Confere o arquivo enviado (WebP ou PNG, até 4 MB) e devolve em WebP q90 no tamanho do uso. */
+/** Confere o arquivo enviado (WebP, PNG ou JPEG, até 4 MB) e devolve em WebP q90 no tamanho do uso. */
 async function arquivoOtimizado(dados: FormData, uso: UsoImagem): Promise<{ otimizada: Buffer; tamanho: TamanhoDaImagem | null } | { erro: string }> {
   const arquivo = dados.get("arquivo");
   if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Escolha uma imagem." };
-  if (arquivo.type && !FORMATOS_ACEITOS.includes(arquivo.type)) return { erro: "A imagem precisa estar em WebP ou PNG." };
+  if (arquivo.type && !FORMATOS_ACEITOS.includes(arquivo.type)) return { erro: "A imagem precisa estar em WebP, PNG ou JPEG." };
   if (arquivo.size > LIMITE_ENVIO) return { erro: "A imagem passa de 4 MB. Exporte de novo num tamanho menor." };
   try {
     const otimizada = await otimizarImagem(Buffer.from(await arquivo.arrayBuffer()), uso);
     return { otimizada, tamanho: await medirImagem(otimizada) };
   } catch {
-    return { erro: "Esse arquivo não é um WebP nem um PNG válido." };
+    return { erro: "Esse arquivo não é uma imagem WebP, PNG ou JPEG válida." };
   }
 }
 
@@ -542,7 +542,7 @@ async function guardarNoStorage(clienteId: string, uso: UsoImagem, otimizada: Bu
   }
 }
 
-/** Recebe WebP ou PNG, converte para WebP q90, guarda no Storage e já grava no banco: não depende de apertar Salvar. */
+/** Recebe WebP, PNG ou JPEG, converte para WebP q90, guarda no Storage e já grava no banco: não depende de apertar Salvar. */
 export async function enviarImagem(alvo: AlvoImagem, dados: FormData): Promise<EstadoImagem> {
   await exigirAdmin();
   const local = await localizarAlvo(alvo);

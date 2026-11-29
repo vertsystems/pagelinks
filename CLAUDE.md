@@ -64,7 +64,10 @@ Conteúdo de cliente vive no banco, nunca em arquivo.
   Medir velocidade com o Lighthouse sempre com `--blocked-url-patterns='*dspace.verts.me*'`, senão
   a medição conta como visita do cliente
 - **Sem bateria de testes:** confira com `npm run build` e `npm run lint`. O ESLint já travou no
-  Drive: se ficar parado sem gastar CPU, pare e registre
+  Drive: se ficar parado sem gastar CPU, pare e registre. Em 29/11/2026 quem travou foi o `npm exec`
+  (o `npx eslint` nem chegou a abrir o ESLint); `node node_modules/eslint/bin/eslint.js` direto rodou
+  normal. No mesmo dia o `next dev` morreu com "Failed to restore data … .sst": o Drive corrompe o
+  cache do Turbopack, e basta apagar `.next/dev/cache/turbopack` (a primeira página volta a levar ~3 min)
 - **O repositório `vertsystems/pagelinks` é público:** nada de `.env`, chave ou dado de cliente no
   commit. Commit só dos arquivos do trabalho, pelo nome
 - **Publicar** (o Bruno quer sem perguntar, desde 13/10/2026): o push no GitHub não publica, porque
@@ -139,10 +142,25 @@ Vert Systems (`../../Vert Systems/`). **Não usa a identidade da Dunamis** — n
   (escondido, fora do período, página fora do ar ou cliente inativo) volta para a página sem contar;
   só quem está logado segue para o destino, para testar o rascunho. A contagem grava no `after()`.
   Número de WhatsApp com 10 ou 11 dígitos ganha o 55 (`numeroDoWhatsApp` em `lib/redes.ts`), no `/ir/`
-  e na página. Os 18 cliques de teste da prévia de antes disso continuam no banco, esperando o ok do
-  Bruno para apagar
-- **Imagem entra em WebP ou PNG e sai sempre em WebP q90**, no tamanho que a página usa
-  (`lib/imagens.ts`). Decisão do Bruno em 12/10/2026: PNG também, porque é mais prático
+  e na página. Os 18 cliques de teste da prévia de antes disso foram apagados em 29/11/2026, com o ok
+  do Bruno
+- **Imagem entra em WebP, PNG ou JPEG e sai sempre em WebP q90**, no tamanho que a página usa
+  (`lib/imagens.ts`). Decisão do Bruno em 12/10/2026: PNG também, porque é mais prático. E desde
+  29/11/2026 a foto do celular: o campo aceita JPEG, e sem `image/heic` no accept o iPhone entrega a
+  foto da galeria (HEIC) já em JPEG. O navegador reduz toda foto ao tamanho da página antes de subir
+  e manda em WebP (no Safari, que não grava WebP, em JPEG 0,92); o HEIC que chegar mesmo assim ele
+  converte, porque o sharp do servidor não abre HEIC (`app/gestao/[slug]/prepararImagem.ts`)
+- **Trava da tela de entrar** (29/11/2026, pedido do Bruno; `lib/bloqueio.ts`): 5 erros de senha em
+  30 minutos travam os campos por 30 minutos, contados por aparelho (o IP) e por e-mail digitado,
+  exista ou não a conta. A tentativa conta antes de a senha ser conferida, então uma rajada não passa
+  de 5. Na 3ª e na 4ª a tela avisa quantas faltam; entrar certo zera. O banco guarda só um HMAC do IP
+  e do e-mail (tabela `BloqueioAcesso`), e o `/api/manter-banco/` apaga as linhas velhas. Errar 5
+  vezes com o e-mail do Bruno trava o login dele também; quem já está logado segue entrando
+- **Itálico** (29/11/2026): a Inter e a Poppins vêm com o itálico de verdade (`app/[slug]/fontes.ts`),
+  e o arquivo dele (~50 KB) só desce para a página com texto em itálico. O "feito com" do rodapé é
+  inclinado pelo CSS (`.rodape em`), como o navegador fazia: em itálico, ele puxaria o arquivo em
+  toda página. Não dá para ter duas Inter (com e sem itálico): o next/font dá o nome "Inter" às duas
+  e o navegador junta tudo numa família só
 - Nenhuma página vai ao ar sem o cliente ver antes
 - Página de links é peça de conversão: velocidade de carregamento e legibilidade no
   celular vêm antes de qualquer efeito visual

@@ -10,14 +10,13 @@ import {
   CamposPeriodo,
   chaveDaLinha,
   enterGrava,
-  erroDoFormato,
   periodoCurto,
-  prepararArquivo,
   situacaoDa,
   tituloDa,
   useArquivoEscolhido,
   useLinhaNova,
 } from "./Programacoes";
+import { erroDoFormato, prepararArquivo } from "./prepararImagem";
 import { useVer } from "./Tela";
 import estilos from "../gestao.module.css";
 

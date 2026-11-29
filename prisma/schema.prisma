@@ -317,3 +317,14 @@ model Usuario {
 
   @@index([papel])
 }
+
+/// Erros de senha na tela de entrar (lib/bloqueio.ts, 29/11/2026, pedido do Bruno): 5 erros em
+/// 30 minutos travam o acesso por 30 minutos. Uma linha por aparelho (o IP) e outra por e-mail
+/// digitado, exista ou não a conta. A chave é um HMAC do IP ou do e-mail: o dado em si não fica
+/// guardado. O login certo apaga as duas linhas, e o /api/manter-banco/ apaga as velhas.
+model BloqueioAcesso {
+  chave          String    @id
+  erros          Int       @default(0) // tentativas desde primeiroErroEm (a que entra certo apaga a linha)
+  primeiroErroEm DateTime  @default(now())
+  travadoAte     DateTime?
+}

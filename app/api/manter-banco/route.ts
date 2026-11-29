@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { limparProgramacoesVencidas } from "@/lib/programacoes-banco";
 import { bearerConfere } from "@/lib/sessao";
+import { limparBloqueiosVelhos } from "@/lib/bloqueio";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
  *
  * Na mesma passada, apaga as fotos e aparências programadas que já acabaram, com as imagens
  * delas (lib/programacoes-banco.ts): a página que não grava outra programação não as limparia.
+ * E as travas da tela de entrar sem erro há mais de 24 horas (lib/bloqueio.ts).
  */
 export async function GET(request: Request) {
   if (!bearerConfere(request, process.env.CRON_SECRET)) {
@@ -24,5 +26,9 @@ export async function GET(request: Request) {
     console.error("Falha ao limpar programações vencidas:", erro);
     return null;
   });
-  return NextResponse.json({ ok: true, clientes, programacoesApagadas, em: new Date().toISOString() });
+  const bloqueiosApagados = await limparBloqueiosVelhos().catch((erro) => {
+    console.error("Falha ao limpar as travas de acesso velhas:", erro);
+    return null;
+  });
+  return NextResponse.json({ ok: true, clientes, programacoesApagadas, bloqueiosApagados, em: new Date().toISOString() });
 }

@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- miniaturas das imagens, já em WebP do Storage */
 
 import { useId, useRef, useState } from "react";
-import { FORMATOS_ACEITOS, LIMITE_ENVIO } from "@/lib/imagens-limites";
+import { FORMATOS_ACEITOS } from "@/lib/imagens-limites";
 import { MAXIMO_DE_IMAGENS, TEMPOS, TEMPO_PADRAO } from "@/lib/carrossel";
 import type { ValoresTela } from "@/lib/ajustes";
 import {
@@ -14,7 +14,7 @@ import {
   salvarTempoCarrossel,
   type ImagemDoCarrossel,
 } from "../acoes";
-import { reduzirNoNavegador } from "./CampoImagem";
+import { prepararArquivo } from "./prepararImagem";
 import ControleAjuste from "./ControleAjuste";
 import estilos from "../gestao.module.css";
 
@@ -53,23 +53,13 @@ export default function EditorCarrossel({
     const erros: string[] = arquivos.length > cabem ? [`Só cabem mais ${cabem}: o carrossel vai até ${MAXIMO_DE_IMAGENS} imagens.`] : [];
     for (const [i, original] of fila.entries()) {
       setAndamento(`Enviando ${i + 1} de ${fila.length}…`);
-      if (!FORMATOS_ACEITOS.includes(original.type)) {
-        erros.push(`${original.name}: precisa estar em WebP ou PNG.`);
-        continue;
-      }
-      let arquivo = original;
-      try {
-        if (original.size > LIMITE_ENVIO) arquivo = await reduzirNoNavegador(original, "card");
-      } catch {
-        erros.push(`${original.name}: não consegui abrir a imagem.`);
-        continue;
-      }
-      if (arquivo.size > LIMITE_ENVIO) {
-        erros.push(`${original.name}: mesmo reduzida, passa de 4 MB.`);
+      const pronto = await prepararArquivo(original, "card");
+      if ("erro" in pronto) {
+        erros.push(`${original.name}: ${pronto.erro}`);
         continue;
       }
       const dados = new FormData();
-      dados.append("arquivo", arquivo);
+      dados.append("arquivo", pronto.arquivo);
       const resposta = await adicionarImagemCarrossel(cardId, dados).catch(() => ({ erro: "não consegui enviar.", imagem: undefined }));
       if (resposta.imagem) setImagens((lista) => [...lista, resposta.imagem!]);
       else erros.push(`${original.name}: ${resposta.erro}`);
@@ -165,7 +155,7 @@ export default function EditorCarrossel({
             {andamento ?? (
               <>
                 <b>+ Adicionar imagens</b>
-                <small>WebP ou PNG, várias de uma vez</small>
+                <small>WebP, PNG ou JPEG, várias de uma vez</small>
               </>
             )}
           </label>

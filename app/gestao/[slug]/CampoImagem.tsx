@@ -1,42 +1,15 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
-import { FORMATOS_ACEITOS, LIMITE_ENVIO, TAMANHO_MAXIMO, USO_DO_CAMPO, type UsoImagem } from "@/lib/imagens-limites";
+import { FORMATOS_ACEITOS, USO_DO_CAMPO, type UsoImagem } from "@/lib/imagens-limites";
 import type { ChaveAjuste, ValoresTela } from "@/lib/ajustes";
 import { enviarImagem, removerImagem, type AlvoImagem } from "../acoes";
 import ControleAjuste from "./ControleAjuste";
+import { prepararArquivo } from "./prepararImagem";
 import estilos from "../gestao.module.css";
 
 /**
- * Arquivo acima do teto de envio (PNG pesado, em geral): reduz aqui mesmo ao
- * tamanho que a página usa e manda como WebP q95 (q85 se ainda passar do teto).
- * O servidor regrava em WebP q90 do mesmo jeito. Qualidade 1 não serve: no teste,
- * uma arte de 16 MB reduzida saiu acima de 4 MB.
- */
-export async function reduzirNoNavegador(arquivo: File, uso: UsoImagem): Promise<File> {
-  const bitmap = await createImageBitmap(arquivo);
-  const { largura, altura } = TAMANHO_MAXIMO[uso];
-  const escala = Math.min(1, largura / bitmap.width, altura ? altura / bitmap.height : 1);
-
-  const tela = document.createElement("canvas");
-  tela.width = Math.round(bitmap.width * escala);
-  tela.height = Math.round(bitmap.height * escala);
-  const ctx = tela.getContext("2d");
-  if (!ctx) return arquivo;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bitmap, 0, 0, tela.width, tela.height);
-
-  let blob: Blob | null = null;
-  for (const qualidade of [0.95, 0.85]) {
-    blob = await new Promise<Blob | null>((pronto) => tela.toBlob(pronto, "image/webp", qualidade));
-    if (!blob || blob.size <= LIMITE_ENVIO) break;
-  }
-  if (!blob) return arquivo;
-  return new File([blob], arquivo.name.replace(/\.\w+$/, "") + (blob.type === "image/webp" ? ".webp" : ".png"), { type: blob.type });
-}
-
-/**
- * Campo de imagem do editor: recebe WebP ou PNG e já grava, sem esperar o
+ * Campo de imagem do editor: recebe WebP, PNG ou a foto do celular (prepararImagem.ts) e já grava, sem esperar o
  * Salvar do formulário em volta. O input de arquivo não tem name, então não
  * entra no envio desse formulário.
  *
@@ -84,24 +57,16 @@ export default function CampoImagem({
 
   function enviar(original: File) {
     setErro(null);
-    if (!FORMATOS_ACEITOS.includes(original.type)) return setErro("A imagem precisa estar em WebP ou PNG.");
-
     iniciar(async () => {
       if (entrada.current) entrada.current.value = "";
-      let arquivo = original;
-      try {
-        if (original.size > LIMITE_ENVIO) arquivo = await reduzirNoNavegador(original, uso);
-      } catch {
-        setErro("Não consegui abrir essa imagem. Confira se o arquivo não está corrompido.");
-        return;
-      }
-      if (arquivo.size > LIMITE_ENVIO) {
-        setErro("Mesmo reduzida, a imagem passa de 4 MB. Exporte de novo num tamanho menor.");
+      const pronto = await prepararArquivo(original, uso);
+      if ("erro" in pronto) {
+        setErro(pronto.erro);
         return;
       }
 
       const dados = new FormData();
-      dados.append("arquivo", arquivo);
+      dados.append("arquivo", pronto.arquivo);
       concluir(await enviarImagem(alvo, dados));
     });
   }

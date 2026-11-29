@@ -31,15 +31,20 @@ import {
  *
  * Os blocos de título e de texto também usam estas 14 (28/11/2026): antes a fonte própria de um
  * bloco vinha do Google por um <link> no começo do <body>, que segurava a primeira pintura da
- * página inteira. Bloco em itálico precisa do itálico de verdade, e só a Poppins vem com ele (um
- * bloco da página usa Poppins em itálico): o itálico das outras pesaria uns 3 KB a mais no CSS
- * de todas as páginas, e o bloco em itálico numa delas continua buscando a fonte no Google. A
- * Inter fica sem de propósito: é a fonte das 42 páginas, o itálico do texto delas hoje é o imitado
- * pelo navegador, e com o de verdade o texto de 8 páginas mudaria sem o cliente ver.
+ * página inteira. Bloco em itálico precisa do itálico de verdade, e só a Poppins e a Inter vêm com
+ * ele: o itálico das outras pesaria uns 3 KB a mais no CSS de todas as páginas, e o bloco em
+ * itálico numa delas continua buscando a fonte no Google.
+ *
+ * A Inter ganhou o itálico em 29/11/2026 (pedido do Bruno): o texto em itálico de 8 páginas era o
+ * imitado pelo navegador. O arquivo do itálico (~50 KB) só desce para a página com texto em itálico.
+ * O "feito com" do rodapé, que é itálico em toda página, é inclinado pelo CSS (.rodape em, no
+ * pagina.module.css), como o navegador fazia: senão as 42 páginas da Inter baixariam o arquivo só
+ * por ele. Duas Inter, uma com e outra sem, não resolvem: o next/font dá às duas o nome "Inter",
+ * e o navegador junta tudo numa família só.
  */
 // O next/font lê as opções no build: cada fonte numa constante própria, no topo do módulo,
 // com as opções escritas na chamada (sem objeto em volta nem variável).
-const f_inter = Inter({ subsets: ["latin"], display: "swap", preload: false });
+const f_inter = Inter({ subsets: ["latin"], display: "swap", preload: false, style: ["normal", "italic"] });
 const f_poppins = Poppins({ subsets: ["latin"], display: "swap", preload: false, weight: ["400", "600", "700"], style: ["normal", "italic"] });
 const f_montserrat = Montserrat({ subsets: ["latin"], display: "swap", preload: false });
 const f_roboto = Roboto({ subsets: ["latin"], display: "swap", preload: false });
@@ -72,7 +77,7 @@ const FONTES_DA_PAGINA: Record<string, { style: { fontFamily: string } }> = {
 };
 
 /** As que vêm com itálico (o style acima). */
-const COM_ITALICO = new Set(["Poppins"]);
+const COM_ITALICO = new Set(["Poppins", "Inter"]);
 
 /**
  * A família para o font-family: a fonte servida daqui e a reserva ajustada; null se não for uma

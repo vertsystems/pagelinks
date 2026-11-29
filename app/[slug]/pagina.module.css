@@ -315,12 +315,22 @@
 
 .rodape { margin-top: 44px; font-size: 12px; opacity: 0.45; text-align: center; }
 .rodape a { color: inherit; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
-.rodape a:focus-visible span { text-decoration: underline; text-underline-offset: 2px; }
+.rodape a:focus-visible span, .rodape a:focus-visible em { text-decoration: underline; text-underline-offset: 2px; }
 @media (hover: hover) {
-  .rodape a:hover span { text-decoration: underline; text-underline-offset: 2px; }
+  .rodape a:hover span, .rodape a:hover em { text-decoration: underline; text-underline-offset: 2px; }
 }
 .rodape svg { width: 13px; height: 13px; flex: none; }
 .rodape strong { font-weight: 700; }
+/* "feito com" inclinado pelo CSS, e não em itálico (29/11/2026): a Inter e a Poppins têm o itálico de
+   verdade, e o rodapé de toda página baixaria o arquivo dele (~50 KB) só por essas duas palavras.
+   14° é a inclinação que o navegador usava para imitar o itálico, a partir da linha de base (78% da
+   caixa com line-height normal, na Inter e na Poppins): girando pelo pé da caixa, "com" encostava em
+   "PageLinks". inline-block para o transform valer; o sublinhado do hover não desce para ele sozinho
+   (as regras de cima) */
+.rodape em {
+  display: inline-block; line-height: normal; font-style: normal;
+  transform: skewX(-14deg); transform-origin: 0 78%;
+}
 
 @media (max-width: 480px) {
   .tela { padding: 36px 16px 56px; padding-top: var(--topo); }

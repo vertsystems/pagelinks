@@ -6,7 +6,7 @@ import { TAMANHO_MAXIMO, type UsoImagem } from "@/lib/imagens-limites";
 export { LIMITE_ENVIO, type UsoImagem } from "@/lib/imagens-limites";
 
 /**
- * Imagens do PageLinks: chegam em WebP ou PNG pelo painel, saem sempre em WebP
+ * Imagens do PageLinks: chegam em WebP, PNG ou JPEG pelo painel, saem sempre em WebP
  * q90, no tamanho máximo que a página usa, e ficam no Supabase Storage, no bucket
  * público "imagens", em <clienteId>/<uso>-<id>.webp. O nome nunca se repete, então
  * o arquivo pode ficar em cache para sempre.
@@ -19,13 +19,14 @@ const BUCKET = "imagens";
 /**
  * Reduz ao tamanho que a página usa e grava em WebP q90. Se chegou um WebP que
  * já cabe e é mais leve que a regravação, fica o original: otimizar nunca pode
- * deixar o arquivo mais pesado. Lança erro se não for WebP nem PNG de verdade
- * (a extensão do nome não conta, quem decide é o conteúdo).
+ * deixar o arquivo mais pesado. Lança erro se não for WebP, PNG ou JPEG de verdade
+ * (a extensão do nome não conta, quem decide é o conteúdo). O JPEG é a foto do celular,
+ * que o painel já reduz antes de enviar; o .rotate() põe em pé a que vem deitada.
  */
 export async function otimizarImagem(entrada: Buffer, uso: UsoImagem) {
   const imagem = sharp(entrada, { animated: true });
   const { format, width = 0, pageHeight, height = 0 } = await imagem.metadata();
-  if (format !== "webp" && format !== "png") throw new Error("O arquivo não é WebP nem PNG.");
+  if (format !== "webp" && format !== "png" && format !== "jpeg") throw new Error("O arquivo não é WebP, PNG nem JPEG.");
 
   const { largura, altura } = TAMANHO_MAXIMO[uso];
   const alturaDoQuadro = pageHeight ?? height;

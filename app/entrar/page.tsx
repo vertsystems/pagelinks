@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { usuarioLogado } from "@/lib/acesso";
+import { chaveDoAparelho, mensagemDaTrava, travadoAte } from "@/lib/bloqueio";
 import { COOKIE_TEMA, lerTema } from "@/lib/tema-painel";
 import BotaoTema from "../gestao/BotaoTema";
 import FormEntrar from "./FormEntrar";
@@ -25,6 +26,9 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   if (usuario?.papel === "admin") redirect(destino);
 
   const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
+  // aparelho travado por erros de senha (lib/bloqueio.ts): a tela já abre com os campos travados
+  const ate = await travadoAte([await chaveDoAparelho()]);
+  const inicial = ate ? { erro: mensagemDaTrava(ate), travadoAte: ate.toISOString() } : undefined;
 
   return (
     <div className={estilos.tela} data-tema={tema}>
@@ -44,7 +48,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
             <p>Acesso ao painel de gestão das páginas.</p>
           </div>
         </div>
-        <FormEntrar destino={destino} />
+        <FormEntrar destino={destino} inicial={inicial} />
       </main>
     </div>
   );

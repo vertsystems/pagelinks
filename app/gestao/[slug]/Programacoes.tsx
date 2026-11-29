@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FORMATOS_ACEITOS, LIMITE_ENVIO, type UsoImagem } from "@/lib/imagens-limites";
 import { dataHoraCurta } from "@/lib/horario";
-import { reduzirNoNavegador } from "./CampoImagem";
 import { useVer } from "./Tela";
 import estilos from "../gestao.module.css";
 
@@ -67,23 +65,6 @@ export function useArquivoEscolhido() {
     setEscolhido(arquivo && endereco.current ? { arquivo, previa: endereco.current } : null);
   }
   return { escolhido, escolher };
-}
-
-/** O arquivo pronto para o envio: acima do teto, reduzido aqui mesmo, como no CampoImagem. */
-export async function prepararArquivo(arquivo: File, uso: UsoImagem): Promise<{ arquivo: File } | { erro: string }> {
-  let pronto = arquivo;
-  try {
-    if (arquivo.size > LIMITE_ENVIO) pronto = await reduzirNoNavegador(arquivo, uso);
-  } catch {
-    return { erro: "Não consegui abrir essa imagem. Confira se o arquivo não está corrompido." };
-  }
-  if (pronto.size > LIMITE_ENVIO) return { erro: "Mesmo reduzida, a imagem passa de 4 MB. Exporte de novo num tamanho menor." };
-  return { arquivo: pronto };
-}
-
-/** Confere o formato do arquivo escolhido no campo; devolve o erro, ou null se serve. */
-export function erroDoFormato(arquivo: File) {
-  return FORMATOS_ACEITOS.includes(arquivo.type) ? null : "A imagem precisa estar em WebP ou PNG.";
 }
 
 /** Os campos De e Até, no horário de Brasília. */
