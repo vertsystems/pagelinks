@@ -10,6 +10,7 @@
 | Banco | **PostgreSQL via Supabase** (projeto `vertsys-db`) | Migrado do SQLite em 05/09/2026. O schema foi escrito sem Json, enum nativo ou array justamente para essa troca sair sem reescrita |
 | Autenticação | **Própria, na tabela `Usuario`** (12/10/2026) | Senha em scrypt e sessão em cookie assinado, só com o `crypto` do Node. Sem dependência e sem segundo cadastro de usuário fora do banco |
 | Arquivos | **Supabase Storage**, bucket `imagens` (12/10/2026) | Foto, cabeçalho, imagem de bloco e fundo, em WebP |
+| Sites estáticos de cliente | **Supabase Storage**, bucket privado `sites` (29/11/2026) | Hoje, o cardápio online da Casa do Tita. Sai pela rota `app/api/sites/`, no endereço do rewrite (`lib/sites.ts`) |
 | Hospedagem | **Vercel** | Deploy por push, domínio personalizado, plano inicial gratuito |
 
 ### Detalhes que custaram tempo e ficam registrados

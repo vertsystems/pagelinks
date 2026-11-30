@@ -14,7 +14,8 @@
     "db:importar": "tsx prisma/importar.ts",
     "db:usuario": "tsx prisma/usuario.ts",
     "db:medir-imagens": "tsx prisma/medir-imagens.ts",
-    "storage:preparar": "tsx prisma/preparar-storage.ts"
+    "storage:preparar": "tsx prisma/preparar-storage.ts",
+    "site:publicar": "tsx prisma/publicar-site.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.0",

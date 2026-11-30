@@ -1,18 +1,18 @@
 import type { NextConfig } from "next";
 
-// O cardápio online da Casa do Tita é um site estático à parte (projeto `casadotita-menuonline`
-// da Vercel, gerado na pasta do cliente). O dnms.fun só mostra esse site no próprio endereço,
-// sem trocar o link na barra do navegador: o conteúdo do cliente não entra neste repositório.
-const CARDAPIO_CASADOTITA = "https://casadotita-menuonline.vercel.app";
+// Sites estáticos de cliente (lib/sites.ts): os arquivos ficam no bucket privado "sites" do
+// Supabase e saem pela rota /api/sites/, no endereço do cliente aqui no dnms.fun. O conteúdo
+// não entra neste repositório. Site novo é mais um par de linhas aqui, com o caminho do bucket.
+const SITES_ESTATICOS = ["casadotita/menuonline"];
 
 const nextConfig: NextConfig = {
   // Antes das rotas dinâmicas ([slug] e [slug]/[...resto]), então ganha do redirecionamento
   // do painel. Com trailingSlash, a página leva a barra; os arquivos (com extensão) não.
   async rewrites() {
-    return [
-      { source: "/casadotita/menuonline/", destination: `${CARDAPIO_CASADOTITA}/` },
-      { source: "/casadotita/menuonline/:caminho*", destination: `${CARDAPIO_CASADOTITA}/:caminho*` },
-    ];
+    return SITES_ESTATICOS.flatMap((site) => [
+      { source: `/${site}/`, destination: `/api/sites/${site}/` },
+      { source: `/${site}/:caminho*`, destination: `/api/sites/${site}/:caminho*` },
+    ]);
   },
   // Endereço com barra no fim (dnms.fun/cliente/), como era no WordPress. O WordPress
   // mandava /cliente para /cliente/ com redirecionamento permanente, que o navegador

@@ -161,13 +161,18 @@ Vert Systems (`../../Vert Systems/`). **Não usa a identidade da Dunamis** — n
   inclinado pelo CSS (`.rodape em`), como o navegador fazia: em itálico, ele puxaria o arquivo em
   toda página. Não dá para ter duas Inter (com e sem itálico): o next/font dá o nome "Inter" às duas
   e o navegador junta tudo numa família só
-- **Cardápio online da Casa do Tita** (29/11/2026, pedido do Bruno): `dnms.fun/casadotita/menuonline/` é um
-  rewrite no `next.config.ts` para o site estático `casadotita-menuonline.vercel.app` (projeto próprio da
-  Vercel, no `vert-projects`). O endereço não muda na barra e o conteúdo do cliente não entra neste
-  repositório. Ele é gerado e publicado da pasta do cliente (`Clientes e Projetos/Casa do Tita/Impressos/
-  Cardápio/Cardapio 2027/Cardapio Online/_fonte/`: `montar.py` e `publicar.sh`). Mudou preço, é lá, e não
-  precisa de deploy daqui. O rewrite vem antes das rotas dinâmicas, então ganha de redirecionamento do
-  painel no mesmo endereço; o resto de `dnms.fun/casadotita/…` segue como antes
+- **Sites estáticos de cliente** (29/11/2026, pedido do Bruno: tudo dentro do dnms.fun, sem projeto à parte na
+  Vercel; `lib/sites.ts`). Hoje é só o cardápio online da Casa do Tita, em `dnms.fun/casadotita/menuonline/`.
+  Os arquivos ficam no bucket **privado** `sites` do Supabase (`casadotita/menuonline/…`), e a rota
+  `app/api/sites/[...caminho]` entrega com tipo e cache (página: revalida sempre no navegador e 60 s na CDN;
+  `assets/`, que levam `?v=`, um ano). O endereço público é o rewrite do `next.config.ts` (`SITES_ESTATICOS`),
+  que vem antes das rotas dinâmicas e ganha de redirecionamento do painel no mesmo endereço; o resto de
+  `dnms.fun/casadotita/…` segue como antes. O conteúdo do cliente não entra neste repositório: ele é gerado e
+  publicado da pasta do cliente (`Clientes e Projetos/Casa do Tita/Impressos/Cardápio/Cardapio 2027/Cardapio
+  Online/_fonte/`: `montar.py` e `publicar.sh`, que chama o `npm run site:publicar` daqui). Mudou preço, é lá,
+  e não precisa de deploy daqui. Site novo: `npm run site:publicar -- <pasta> <cliente>/<site>` e mais um item
+  no `SITES_ESTATICOS` (esse, sim, com deploy). O bucket nasce no `npm run storage:preparar`. Até 29/11/2026 o
+  cardápio era um projeto próprio da Vercel (`casadotita-menuonline`), apagado depois da troca
 - Nenhuma página vai ao ar sem o cliente ver antes
 - Página de links é peça de conversão: velocidade de carregamento e legibilidade no
   celular vêm antes de qualquer efeito visual
