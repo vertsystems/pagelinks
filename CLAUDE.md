@@ -37,8 +37,8 @@ pagelinks/
 ├── prisma/      schema, migrações e seed
 ├── public/      arquivos estáticos
 ├── sitevendas/  a página de vendas do serviço (HTML + Tailwind + Alpine.js, tudo dentro da pasta):
-│                mora em dunamiscompany.com.br/pagelinks/ (sobe por FTP numa pasta pagelinks/ do site
-│                da Dunamis, sem a _fonte/), com as versões en/ e es/ geradas a partir do português
+│                mora em dunamiscompany.pro/pagelinks/ (sobe junto com o site da Dunamis, pelo
+│                ../site/publicar.sh, sem a _fonte/), com as versões en/ e es/ geradas a partir do português
 └── dev.db       banco local (não versionar)
 ```
 
@@ -82,8 +82,10 @@ Conteúdo de cliente vive no banco, nunca em arquivo.
 
   Confira em dnms.fun. A URL sem a proteção da Vercel é `pagelinks-ivory.vercel.app`. Voltar
   atrás: deploy de novo a partir do commit anterior, pela mesma cópia limpa
-- **A página de vendas** sobe por FTP na Hostinger, sem a `_fonte/`. Sem a credencial do FTP, quem
-  sobe é o Bruno
+- **A página de vendas** sobe junto com o site da Dunamis, na Vercel (projeto `dunamiscompany`, em
+  dunamiscompany.pro/pagelinks/): `sh site/publicar.sh`, rodado de `Dunamis Company/`, monta uma
+  cópia limpa sem a `_fonte/` e publica. Desde 03/12/2026; antes era FTP na Hostinger, e o
+  dunamiscompany.com.br ficou só com a página de domínio estacionado
 
 ## Contexto herdado
 
@@ -176,7 +178,7 @@ Vert Systems (`../../Vert Systems/`). **Não usa a identidade da Dunamis** — n
 - Nenhuma página vai ao ar sem o cliente ver antes
 - Página de links é peça de conversão: velocidade de carregamento e legibilidade no
   celular vêm antes de qualquer efeito visual
-- **A página de vendas** (`sitevendas/`, 19/10/2026; no ar em dunamiscompany.com.br/pagelinks/) vende o serviço com a marca da Dunamis,
+- **A página de vendas** (`sitevendas/`, 19/10/2026; no ar em dunamiscompany.pro/pagelinks/) vende o serviço com a marca da Dunamis,
   não a do PageLinks: Inter, uma ação só (WhatsApp), "Desenvolvido por" com o logo no topo, e o
   botão no degradê verde → verde-água do botão principal do site da Dunamis (pedido do Bruno em
   19/10/2026), com o brilho da ponta mais suave para o texto branco passar no contraste. Preço, parcelas
@@ -197,7 +199,7 @@ Vert Systems (`../../Vert Systems/`). **Não usa a identidade da Dunamis** — n
   `assets/js/site.js`), Inter e Source Serif 4 em woff2 em `assets/fonts/`. O estilo se escreve em
   `_fonte/estilo.css` (cores da Dunamis no `@theme`, componentes como `.botao`, `.iphone` e `.vitrines`)
   e nas classes do `index.html`; depois de mudar, rodar `sh sitevendas/_fonte/construir.sh`, que
-  instala o Tailwind fora do Drive, refaz o CSS e carimba `?v=` no CSS e no JS (o `.htaccess` da Dunamis
+  instala o Tailwind fora do Drive, refaz o CSS e carimba `?v=` no CSS e no JS (o `vercel.json` da Dunamis
   guarda os dois por 1 mês). Cada print fica dentro de um iPhone feito em CSS (`.iphone`): a cor da
   barra de status vem do topo da página (`--cor-topo`), e `data-topo`/`data-base="claro"` deixam os
   ícones e a barrinha de baixo pretos. A do centro da vitrine (`data-pos="centro"`, que o Alpine põe)

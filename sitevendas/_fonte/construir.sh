@@ -9,7 +9,7 @@
 # encheria o Drive com milhares de arquivos do node_modules. A conta é feita lá e só o site.css
 # volta para esta pasta. Na primeira vez baixa o Tailwind (precisa de internet); depois reaproveita.
 #
-# No fim, carimba nas três páginas a versão do site.css e do site.js (?v=...). O .htaccess do site da
+# No fim, carimba nas três páginas a versão do site.css e do site.js (?v=...). O vercel.json do site da
 # Dunamis guarda CSS e JS no navegador por 1 mês; com o carimbo, quem já visitou baixa o arquivo novo
 # assim que ele muda. Por isso: mudou o site.js ou o estilo, roda este script antes de subir.
 set -e

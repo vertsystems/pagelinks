@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const AQUI = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = "https://www.dunamiscompany.com.br/pagelinks/";
+const SITE = "https://dunamiscompany.pro/pagelinks/";
 const WHATS = "https://wa.me/5513997287738?text=";
 
 // ---------- trechos em português → [inglês, espanhol] ----------
@@ -238,10 +238,10 @@ function dadosParaOGoogle(idioma) {
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://www.dunamiscompany.com.br/#empresa",
+        "@id": "https://dunamiscompany.pro/#empresa",
         name: "Dunamis Company",
-        url: "https://www.dunamiscompany.com.br/",
-        logo: "https://www.dunamiscompany.com.br/assets/img/logo-principal-fundo-escuro.png",
+        url: "https://dunamiscompany.pro/",
+        logo: "https://dunamiscompany.pro/assets/img/logo-principal-fundo-escuro.png",
         telephone: "+55-13-99728-7738",
         address: { "@type": "PostalAddress", addressLocality: "Sorocaba", addressRegion: "SP", addressCountry: "BR" },
         sameAs: ["https://www.instagram.com/digitaldunamis"],
@@ -259,7 +259,7 @@ function dadosParaOGoogle(idioma) {
         description: en
           ? "Link-in-bio page made with the brand's identity, with a fixed address, QR code and hosting with no monthly fee."
           : "Página de enlaces para la bio, hecha con la identidad de la marca, con dirección fija, código QR y alojamiento sin mensualidad.",
-        provider: { "@id": "https://www.dunamiscompany.com.br/#empresa" },
+        provider: { "@id": "https://dunamiscompany.pro/#empresa" },
         offers: { "@type": "Offer", price: "37.00", priceCurrency: "USD", url: SITE + idioma + "/" },
       },
       {
